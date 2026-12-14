@@ -20,7 +20,9 @@
           "f20b4416-d224-4cc7-953c-c123dcc83022.mp3": SHARED NEURON
 
     Альбомы свёрнуты по умолчанию (details/summary), плеер — всплывающая
-    панель внизу экрана, появляется, когда выбран трек.
+    панель внизу экрана, появляется, когда выбран трек. Скачивание: рядом
+    с каждым треком — стрелка вниз, в плеере — такая же кнопка для
+    текущего трека; файл отдаётся с именем трека.
 {%- endcomment -%}
 {%- assign music_base = page.music.path -%}
 {%- assign music_files = "" | split: "" -%}
@@ -47,6 +49,7 @@
                 <span class="np-title" data-np-title>&mdash;</span>
             </span>
             <span class="player-time"><span data-time-now>0:00</span> / <span data-time-total>0:00</span></span>
+            <a class="pbtn player-dl" data-dl title="скачать трек" aria-label="скачать трек">&#8595;</a>
             <button type="button" class="pbtn pbtn-close" data-close title="закрыть плеер" aria-label="закрыть плеер">&#10005;</button>
         </div>
         <input type="range" class="seek" data-seek min="0" max="0" step="0.1" value="0" aria-label="позиция в треке">
@@ -97,11 +100,14 @@
                     {% assign override = page.music.titles[t.name] %}
                     {% if override %}{% assign title = override %}{% endif %}
                     {% endif %}
-                    <a class="track" data-track href="{{ t.path }}" data-src="{{ t.path }}">
-                        <span class="num">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
-                        <span class="title" data-title>{{ title }}</span>
-                        <span class="state" aria-hidden="true">&#9654;</span>
-                    </a>
+                    <div class="track-row">
+                        <a class="track" data-track href="{{ t.path }}" data-src="{{ t.path }}">
+                            <span class="num">{% if forloop.index < 10 %}0{% endif %}{{ forloop.index }}</span>
+                            <span class="title" data-title>{{ title }}</span>
+                            <span class="state" aria-hidden="true">&#9654;</span>
+                        </a>
+                        <a class="track-dl" href="{{ t.path }}" download="{{ title | escape }}{{ t.extname }}" title="скачать трек" aria-label="скачать трек: {{ title | escape }}">&#8595;</a>
+                    </div>
                     {% endfor %}
                 </div>
             </div>

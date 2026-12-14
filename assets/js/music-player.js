@@ -9,6 +9,7 @@
     [data-play-album]    играть альбом с первого трека
     [data-close]         закрыть плеер
     [data-toggle-all]    развернуть/свернуть все альбомы
+    [data-dl]            скачать текущий трек
 
   Что умеет: последовательное воспроизведение (дальше по списку, через альбомы),
   следующий/предыдущий, перемешивание (оно же меняет играющий трек),
@@ -28,6 +29,7 @@
 
     var btnPlay = q("play"), btnPrev = q("prev"), btnNext = q("next"), btnStop = q("stop"),
         btnShuffle = q("shuffle"), btnRepeat = q("repeat"), btnClose = q("close"),
+        btnDl = q("dl"),
         seek = q("seek"), volume = q("volume"),
         npAlbum = q("np-album"), npTitle = q("np-title"),
         timeNow = q("time-now"), timeTotal = q("time-total"),
@@ -78,6 +80,11 @@
         if (!isFinite(t) || t < 0) t = 0;
         var m = Math.floor(t / 60), s = Math.floor(t % 60);
         return m + ":" + (s < 10 ? "0" : "") + s;
+    }
+
+    function extOf(src) {
+        var i = src.lastIndexOf(".");
+        return i > src.lastIndexOf("/") ? src.slice(i) : "";
     }
 
     function say(text) {
@@ -138,6 +145,16 @@
         btnShuffle.setAttribute("aria-pressed", shuffleOn ? "true" : "false");
         btnRepeat.setAttribute("aria-pressed", repeat ? "true" : "false");
         btnRepeat.textContent = REPEAT[repeat];
+
+        if (btnDl) {
+            if (live) {
+                btnDl.href = encodeURI(live.src);
+                btnDl.setAttribute("download", live.title + extOf(live.src));
+            } else {
+                btnDl.removeAttribute("href");
+                btnDl.removeAttribute("download");
+            }
+        }
 
         document.title = playing ? "\u25b6 " + live.title + " — " + baseTitle : baseTitle;
 
