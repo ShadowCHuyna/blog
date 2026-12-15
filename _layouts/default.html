@@ -177,5 +177,7 @@
 
 {% if page.extra_js %}{% for js in page.extra_js %}<script src="{{ js | relative_url }}"></script>{% endfor %}{% endif %}
 
+{% include snow.html %}
+
 </body>
 </html>

@@ -33,3 +33,9 @@ plugins:
   - jekyll-sitemap
 
 disable_tags_and_search: true
+
+# Фоновый снегопад.
+#   отключить  -> поставь false
+#   вырезать   -> удали строку ниже, {% include snow.html %} в _layouts/default.html,
+#                 а также _includes/snow.html, assets/css/snow.css и assets/js/snow.js
+snow: true

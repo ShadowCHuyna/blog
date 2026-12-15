@@ -1,0 +1,19 @@
+{% comment %}
+  Лёгкий фоновый снегопад.
+
+  Управляётся флагом `snow` в _config.yml:
+    - snow: false  -> ничего не рендерится (эффект выключен).
+    - snow: true   -> добавляются canvas + стили + скрипт.
+
+  Чтобы вырезать эффект из кода полностью:
+    1. удали строку {% include snow.html %} из _layouts/default.html;
+    2. удали этот файл, assets/css/snow.css и assets/js/snow.js;
+    3. при желании убери флаг `snow` из _config.yml.
+
+  Всё, что связано с эффектом, помечено словом «snow» — легко найти через grep.
+{% endcomment %}
+{% if site.snow %}
+<canvas id="snow" aria-hidden="true"></canvas>
+<link rel="stylesheet" href="{{ '/assets/css/snow.css' | relative_url }}">
+<script src="{{ '/assets/js/snow.js' | relative_url }}" defer></script>
+{% endif %}

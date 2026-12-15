@@ -1,0 +1,18 @@
+/* Снегопад: фоновый canvas.
+   Часть эффекта «snow» — вырезается вместе с _includes/snow.html
+   и assets/js/snow.js (см. комментарии там).
+
+   Canvas лежит позади контента (z-index: -1): фон страницы задаётся
+   у <body> и растягивается на весь вьюпорт, поэтому снег виден вокруг
+   текста, но не перекрывает его. pointer-events: none — чтобы не мешал
+   кликам и выделению текста. */
+
+#snow {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    z-index: -1;
+}
