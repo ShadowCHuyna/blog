@@ -1,0 +1,1342 @@
+
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pVPN 2026 — Статистика для простых смертных</title>
+<style>
+:root {
+  --bg: #080d1a;
+  --card: #121b31;
+  --card2: #172340;
+  --line: #28365e;
+  --line-soft: rgba(40, 54, 94, 0.55);
+  --text: #eef2ff;
+  --muted: #98a6cc;
+  --dim: #6c7ba3;
+  --mint: #6ee7b7;
+  --indigo: #818cf8;
+  --cyan: #38bdf8;
+  --gold: #fbbf24;
+  --rose: #fb7185;
+  --violet: #c084fc;
+  --orange: #fb923c;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: Inter, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  background:
+    radial-gradient(1000px 520px at 8% -4%, rgba(99, 102, 241, 0.28) 0%, transparent 58%),
+    radial-gradient(900px 500px at 94% 4%, rgba(16, 185, 129, 0.20) 0%, transparent 55%),
+    radial-gradient(850px 520px at 50% 100%, rgba(244, 63, 94, 0.10) 0%, transparent 60%),
+    var(--bg);
+  color: var(--text);
+  line-height: 1.56;
+  padding: 24px 18px 80px;
+  -webkit-font-smoothing: antialiased;
+}
+.wrap { max-width: 1140px; margin: 0 auto; }
+
+/* Sticky Nav */
+.toc {
+  position: sticky; top: 12px; z-index: 50;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px;
+  background: rgba(11, 17, 35, 0.88);
+  backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--line); border-radius: 14px;
+  padding: 8px 12px; margin-bottom: 26px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.34);
+}
+.toc-brand {
+  font-weight: 800; font-size: 13px; color: var(--mint);
+  margin-right: auto; padding: 4px 8px;
+  display: flex; align-items: center; gap: 8px;
+}
+.dot-live {
+  width: 8px; height: 8px; border-radius: 50%;
+  background: var(--mint); box-shadow: 0 0 10px var(--mint);
+  display: inline-block;
+}
+.toc a {
+  color: var(--muted); text-decoration: none; font-size: 12px; font-weight: 600;
+  padding: 5px 9px; border-radius: 8px; transition: all .15s ease;
+}
+.toc a:hover { color: #fff; background: rgba(129, 140, 248, 0.16); }
+
+/* Header */
+header { text-align: center; margin-bottom: 28px; }
+.eyebrow {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-size: 11px; font-weight: 700; letter-spacing: .16em; text-transform: uppercase;
+  color: var(--gold); background: rgba(251, 191, 36, 0.11);
+  border: 1px solid rgba(251, 191, 36, 0.3); padding: 6px 14px; border-radius: 999px;
+}
+h1 {
+  font-size: clamp(28px, 4.7vw, 48px); line-height: 1.1;
+  margin: 14px 0 10px; letter-spacing: -.025em;
+  background: linear-gradient(92deg, #ffffff 0%, #6ee7b7 42%, #38bdf8 72%, #c084fc 100%);
+  -webkit-background-clip: text; background-clip: text; color: transparent;
+}
+.sub { color: var(--muted); font-size: 15.5px; max-width: 780px; margin: 0 auto; }
+.sub b { color: var(--text); }
+
+/* KPI Strip */
+.kpi-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr));
+  gap: 12px; margin-bottom: 24px;
+}
+.kpi {
+  background: linear-gradient(155deg, var(--card), var(--card2));
+  border: 1px solid var(--line); border-radius: 16px;
+  padding: 16px 18px; box-shadow: 0 10px 26px rgba(0, 0, 0, 0.22);
+  transition: transform .18s ease, border-color .18s ease;
+}
+.kpi:hover { transform: translateY(-2px); border-color: rgba(110, 231, 183, 0.4); }
+.kpi .k-ico { font-size: 18px; margin-bottom: 4px; display: block; }
+.kpi .k-lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 700; }
+.kpi .k-val { font-size: 25px; font-weight: 850; margin-top: 4px; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+.kpi .k-sub { font-size: 12px; color: var(--dim); margin-top: 3px; line-height: 1.4; }
+.c-mint { color: var(--mint); }
+.c-ind { color: var(--indigo); }
+.c-cyan { color: var(--cyan); }
+.c-gold { color: var(--gold); }
+.c-rose { color: var(--rose); }
+.c-viol { color: var(--violet); }
+.c-org { color: var(--orange); }
+
+/* Section cards */
+section {
+  background: var(--card); border: 1px solid var(--line); border-radius: 20px;
+  padding: 24px 26px; margin-bottom: 22px;
+  box-shadow: 0 14px 36px rgba(0, 0, 0, 0.24);
+}
+.sec-head {
+  display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between;
+  gap: 10px; margin-bottom: 10px;
+}
+h2 { font-size: 21px; margin: 0; display: flex; align-items: center; gap: 10px; letter-spacing: -.015em; }
+h2 .s-ico { font-size: 22px; }
+.sec-pill {
+  font-size: 11px; text-transform: uppercase; letter-spacing: .09em;
+  color: var(--mint); background: rgba(110, 231, 183, 0.11);
+  border: 1px solid rgba(110, 231, 183, 0.28); padding: 3px 10px;
+  border-radius: 999px; font-weight: 700;
+}
+p { color: var(--muted); font-size: 14px; margin: 6px 0 0; }
+p b, p strong { color: var(--text); }
+code {
+  background: rgba(34, 45, 78, 0.85); padding: 2px 6px; border-radius: 6px;
+  font-size: 12px; color: #c7d2fe;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Controls */
+.controls { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 12px; }
+.ctrl-group {
+  display: inline-flex; background: rgba(8, 13, 26, 0.68);
+  border: 1px solid var(--line); border-radius: 10px; padding: 3px; gap: 3px;
+}
+.btn {
+  appearance: none; border: 1px solid transparent; background: transparent;
+  color: var(--muted); font-size: 12px; font-weight: 700;
+  padding: 6px 12px; border-radius: 7px; cursor: pointer;
+  transition: all .15s ease; font-family: inherit;
+}
+.btn:hover { color: #fff; background: rgba(129, 140, 248, 0.12); }
+.btn.active {
+  background: rgba(129, 140, 248, 0.26); color: #fff;
+  border-color: rgba(129, 140, 248, 0.5);
+}
+
+/* Chart containers */
+.chart-wrap {
+  position: relative; width: 100%;
+  background: rgba(8, 13, 26, 0.58); border: 1px solid var(--line-soft);
+  border-radius: 14px; padding: 14px 12px 10px; margin: 10px 0 12px;
+}
+.chart-wrap svg { width: 100%; height: auto; display: block; overflow: visible; }
+
+/* Grids */
+.grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(335px, 1fr)); gap: 18px; }
+.grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 14px; }
+.subcard {
+  background: rgba(8, 13, 26, 0.52); border: 1px solid var(--line-soft);
+  border-radius: 14px; padding: 16px 18px;
+}
+.subcard h3 {
+  font-size: 15px; margin: 0 0 10px; color: var(--text);
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+}
+
+/* Floating Tooltip */
+.tooltip {
+  position: fixed; pointer-events: none; z-index: 999;
+  background: rgba(10, 16, 33, 0.96); border: 1px solid rgba(110, 231, 183, 0.5);
+  border-radius: 12px; padding: 11px 14px; font-size: 12.5px;
+  color: var(--text); box-shadow: 0 16px 40px rgba(0,0,0,0.55);
+  max-width: 310px; opacity: 0; transform: translateY(4px);
+  transition: opacity .12s ease, transform .12s ease;
+}
+.tooltip.show { opacity: 1; transform: translateY(0); }
+.tt-title { font-weight: 800; font-size: 13.5px; margin-bottom: 5px; color: #fff; }
+.tt-row { display: flex; justify-content: space-between; gap: 14px; color: var(--muted); margin-bottom: 2px; }
+.tt-row b { color: var(--text); font-variant-numeric: tabular-nums; text-align: right; }
+
+/* Callouts */
+.callout {
+  border-radius: 12px; padding: 13px 16px; margin-top: 12px;
+  font-size: 13.5px; line-height: 1.55;
+}
+.callout.info { background: rgba(56, 189, 248, 0.09); border: 1px solid rgba(56, 189, 248, 0.3); color: #bae6fd; }
+.callout.warn { background: rgba(251, 191, 36, 0.09); border: 1px solid rgba(251, 191, 36, 0.32); color: #fde68a; }
+.callout.good { background: rgba(110, 231, 183, 0.09); border: 1px solid rgba(110, 231, 183, 0.3); color: #a7f3d0; }
+.callout.fun  { background: rgba(192, 132, 252, 0.09); border: 1px solid rgba(192, 132, 252, 0.32); color: #e9d5ff; }
+.callout b { color: #fff; }
+
+/* Mini stat pills */
+.pill-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+.mpill {
+  font-size: 12px; padding: 5px 11px; border-radius: 10px;
+  background: rgba(23, 35, 64, 0.85); border: 1px solid var(--line);
+  color: var(--muted);
+}
+.mpill b { color: var(--text); }
+
+/* Device zoo chips */
+.zoo-list { display: grid; gap: 8px; margin-top: 8px; }
+.zoo-item {
+  display: flex; align-items: center; justify-content: space-between; gap: 10px;
+  background: rgba(18, 27, 49, 0.8); border: 1px solid var(--line-soft);
+  border-radius: 11px; padding: 8px 12px; font-size: 13px;
+}
+.zoo-item .z-name { font-weight: 700; color: var(--text); }
+.zoo-item .z-sub { font-size: 11.5px; color: var(--dim); }
+.zoo-badge {
+  font-size: 12px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+  background: rgba(110, 231, 183, 0.14); color: var(--mint); white-space: nowrap;
+}
+
+/* Interactive Apps Treemap & Inspector */
+.app-tiles {
+  display: grid;
+  grid-template-columns: 3.2fr 1.15fr;
+  gap: 10px; margin: 10px 0 14px;
+}
+.app-tile {
+  border-radius: 14px; padding: 16px 18px; cursor: pointer;
+  border: 2px solid transparent; transition: all .16s ease;
+  position: relative; overflow: hidden;
+}
+.app-tile:hover { transform: translateY(-2px); filter: brightness(1.07); }
+.app-tile.sel { border-color: #fff; box-shadow: 0 0 24px rgba(255,255,255,0.16); }
+.app-tile .at-name { font-size: 18px; font-weight: 850; }
+.app-tile .at-big { font-size: 30px; font-weight: 900; line-height: 1.1; margin: 4px 0; font-variant-numeric: tabular-nums; }
+.app-tile .at-sub { font-size: 12.5px; opacity: 0.88; }
+.rare-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 8px; margin-bottom: 14px;
+}
+.rare-btn {
+  background: rgba(8, 13, 26, 0.65); border: 1px solid var(--line);
+  border-radius: 11px; padding: 10px 12px; cursor: pointer;
+  text-align: left; transition: all .15s ease; color: var(--text); font-family: inherit;
+}
+.rare-btn:hover { border-color: rgba(255,255,255,0.35); background: rgba(24, 35, 65, 0.85); }
+.rare-btn.sel { border-color: var(--gold); background: rgba(251, 191, 36, 0.12); }
+.rare-btn .rb-n { font-weight: 800; font-size: 13.5px; display: flex; justify-content: space-between; align-items: center; }
+.rare-btn .rb-d { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+/* Dual bars for archetypes */
+.arch-list { display: grid; gap: 11px; margin-top: 8px; }
+.arch-item {
+  background: rgba(18, 27, 49, 0.72); border: 1px solid var(--line-soft);
+  border-radius: 12px; padding: 12px 14px;
+}
+.arch-top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; margin-bottom: 7px; }
+.arch-name { font-weight: 800; font-size: 14px; }
+.arch-meta { font-size: 12px; color: var(--muted); }
+.dual-bar { display: grid; gap: 5px; }
+.db-row { display: grid; grid-template-columns: 92px 1fr 56px; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+.db-track { height: 9px; background: rgba(8,13,26,0.75); border-radius: 99px; overflow: hidden; }
+.db-fill { height: 100%; border-radius: 99px; }
+.db-val { text-align: right; font-weight: 700; color: var(--text); font-variant-numeric: tabular-nums; }
+
+/* Efficiency horizontal bars */
+.eff-list { display: grid; gap: 8px; margin-top: 6px; }
+.eff-row { display: grid; grid-template-columns: 122px 1fr 82px; align-items: center; gap: 10px; font-size: 12.5px; }
+.eff-name { font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.eff-track { height: 12px; background: rgba(8,13,26,0.75); border-radius: 99px; overflow: hidden; }
+.eff-fill { height: 100%; border-radius: 99px; }
+.eff-val { text-align: right; font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+
+/* Awards / Achievements Grid */
+.awards-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: 13px; margin-top: 14px;
+}
+.award {
+  background: linear-gradient(155deg, rgba(22, 33, 62, 0.95), rgba(13, 21, 41, 0.95));
+  border: 1px solid var(--line); border-radius: 16px;
+  padding: 16px 18px; position: relative; overflow: hidden;
+  transition: transform .16s ease, border-color .16s ease;
+}
+.award:hover { transform: translateY(-2px); border-color: rgba(251, 191, 36, 0.45); }
+.aw-top { display: flex; align-items: center; gap: 10px; margin-bottom: 6px; }
+.aw-ico {
+  width: 38px; height: 38px; border-radius: 11px;
+  display: flex; align-items: center; justify-content: center;
+  font-size: 20px; background: rgba(255,255,255,0.06);
+  border: 1px solid rgba(255,255,255,0.1); flex-shrink: 0;
+}
+.aw-cat { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--gold); font-weight: 800; }
+.aw-who { font-size: 16px; font-weight: 850; color: #fff; }
+.aw-desc { font-size: 13px; color: var(--muted); margin: 0; line-height: 1.48; }
+.aw-desc b { color: var(--text); }
+
+/* Tables & Filters */
+.table-scroll { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 13px; }
+th {
+  text-align: left; color: var(--muted); font-weight: 700; font-size: 11px;
+  text-transform: uppercase; letter-spacing: .07em;
+  padding: 9px 9px; border-bottom: 1px solid var(--line); white-space: nowrap;
+}
+td { padding: 9px 9px; border-bottom: 1px solid var(--line-soft); vertical-align: middle; }
+tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: rgba(129, 140, 248, 0.07); }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.strong { font-weight: 700; }
+
+.pill {
+  display: inline-block; font-size: 11px; padding: 2px 8px; border-radius: 999px;
+  background: rgba(129, 140, 248, 0.14); color: #c7d2fe;
+  border: 1px solid rgba(129, 140, 248, 0.28); white-space: nowrap; font-weight: 600; margin: 1px 2px 1px 0;
+}
+.pill.muted { background: rgba(152,164,199,0.08); color: var(--muted); border-color: var(--line); }
+.pill.mint  { background: rgba(110,231,183,0.14); color: var(--mint); border-color: rgba(110,231,183,0.3); }
+.pill.gold  { background: rgba(251,191,36,0.14); color: var(--gold); border-color: rgba(251,191,36,0.3); }
+.pill.rose  { background: rgba(251,113,133,0.14); color: var(--rose); border-color: rgba(251,113,133,0.3); }
+.status { font-size: 11px; padding: 2px 8px; border-radius: 999px; font-weight: 700; }
+.st-active { background: rgba(110,231,183,0.14); color: var(--mint); }
+.st-expired { background: rgba(251,113,133,0.14); color: #fda4af; }
+
+.filter-bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 12px; }
+.search-input {
+  background: rgba(8, 13, 26, 0.72); border: 1px solid var(--line); border-radius: 9px;
+  color: var(--text); padding: 7px 12px; font-size: 13px; font-family: inherit;
+  min-width: 190px; outline: none;
+}
+.search-input:focus { border-color: var(--mint); }
+select.search-input { min-width: 150px; cursor: pointer; }
+
+footer {
+  text-align: center; color: var(--dim); font-size: 12px; margin-top: 32px; line-height: 1.7;
+}
+
+@media (max-width: 680px) {
+  body { padding: 14px 10px 50px; }
+  section { padding: 16px 14px; }
+  .toc { display: none; }
+  .grid-2 { grid-template-columns: 1fr; }
+  .app-tiles { grid-template-columns: 1fr; }
+}
+@media print {
+  body { background: #fff; color: #111; padding: 0; }
+  .toc, .controls, .filter-bar { display: none !important; }
+  section, .kpi, .subcard, .award, .chart-wrap {
+    background: #fff !important; border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important; color: #111 !important; break-inside: avoid;
+  }
+  h1 { color: #111 !important; -webkit-text-fill-color: #111 !important; }
+  p, .sub, th, .kpi .k-lbl, .kpi .k-sub, .aw-desc { color: #475569 !important; }
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <nav class="toc">
+    <div class="toc-brand"><span class="dot-live"></span>pVPN · Для простых смертных</div>
+    <a href="#boom">Взрыв 2026</a>
+    <a href="#platforms">Платформы</a>
+    <a href="#apps">Приложения</a>
+    <a href="#hoarders">Коллекционеры</a>
+    <a href="#efficiency">КПД и мульти-ОС</a>
+    <a href="#awards">Ачивки года</a>
+    <a href="#directory">Все 40 юзеров</a>
+  </nav>
+
+  <header>
+    <div class="eyebrow"><span class="dot-live"></span>Итоги года в цифрах и графиках · 2026</div>
+    <h1>pVPN: Статистика для простых смертных</h1>
+    <div class="sub">Кто держит дома музей из <b>44 гаджетов</b>, почему <b>осенью всё взорвалось</b>, на чём сидят <b>линуксоиды и айфоноводы</b>, какое приложение захватило <b>81% устройств</b> и кто сжёг <b>10 лет музыки</b> в одиночку.</div>
+  </header>
+
+  <!-- KPI STRIP -->
+  <div class="kpi-grid">
+    <div class="kpi">
+      <span class="k-ico">📱</span>
+      <div class="k-lbl">Всего гаджетов (HWID)</div>
+      <div class="k-val c-mint">240 шт.</div>
+      <div class="k-sub">На 36 чел. · медиана 4, среднее 6.7</div>
+    </div>
+    <div class="kpi">
+      <span class="k-ico">🚀</span>
+      <div class="k-lbl">Осенний взрыв</div>
+      <div class="k-val c-gold">60% за 3 мес.</div>
+      <div class="k-sub">Авг–Окт = 143 новых устройства!</div>
+    </div>
+    <div class="kpi">
+      <span class="k-ico">👑</span>
+      <div class="k-lbl">Монополия Happ</div>
+      <div class="k-val c-ind">80.8%</div>
+      <div class="k-sub">194 устройства · 34 из 36 человек</div>
+    </div>
+    <div class="kpi">
+      <span class="k-ico">⚡</span>
+      <div class="k-lbl">Разрыв КПД на 1 девайс</div>
+      <div class="k-val c-cyan">160×</div>
+      <div class="k-sub">1024 ГиБ у Interworldly16 vs 6.4 у risewardnet</div>
+    </div>
+    <div class="kpi">
+      <span class="k-ico">🔀</span>
+      <div class="k-lbl">Мульти платформенность</div>
+      <div class="k-val c-viol">86%</div>
+      <div class="k-sub">31 из 36 сидят на 2–4 разных ОС</div>
+    </div>
+    <div class="kpi">
+      <span class="k-ico">🐧</span>
+      <div class="k-lbl">Linux-клуб</div>
+      <div class="k-val c-rose">100% &gt; 1 ТиБ</div>
+      <div class="k-sub">Все 5 линуксоидов · медиана 2.74 ТиБ</div>
+    </div>
+  </div>
+
+  <!-- SECTION 1: MONTHLY EXPLOSION -->
+  <section id="boom">
+    <div class="sec-head">
+      <h2><span class="s-ico">📈</span>1. Осенний взрыв 2026: как за 3 месяца подключили больше половины всей техники</h2>
+      <span class="sec-pill">Хронология · 240 устройств</span>
+    </div>
+    <p>Первые 8 месяцев (с декабря 2025 по июль 2026) сервис рос спокойно — по 4–13 новых гаджетов в месяц. А в августе рвануло: <b>51 → 29 → 63 устройства</b>! Наведи на любой столбец, чтобы увидеть детали месяца.</p>
+
+    <div class="chart-wrap" style="margin-top:14px;">
+      <svg id="monthChart" viewBox="0 0 980 355" aria-label="Динамика регистрации устройств по месяцам"></svg>
+    </div>
+
+    <div class="pill-row">
+      <span class="mpill">🐢 Дек 25 – Июл 26 (8 мес.): <b>62 устр. (25.8%)</b> — тихий разгон</span>
+      <span class="mpill" style="border-color:rgba(251,191,36,0.45);">🔥 Авг – Окт 26 (3 мес.): <b>143 устр. (59.6%)</b> — бум подключений</span>
+      <span class="mpill">🌊 Ноя – Дек 26 (2 мес.): <b>35 устр. (14.6%)</b> — выход на плато</span>
+    </div>
+  </section>
+
+  <!-- SECTION 2: PLATFORMS & DEVICE ZOO -->
+  <section id="platforms">
+    <div class="sec-head">
+      <h2><span class="s-ico">🥊</span>2. Война платформ и «зверинец железа»</h2>
+      <span class="sec-pill">7 платформ · 240 устройств</span>
+    </div>
+    <p>По количеству железок <b>Android (50%)</b> и <b>Windows (32%)</b> делят почти всё поле. Но переключи график справа на <b>«Средний трафик на человека»</b> — и увидишь главный сюрприз года: <b>айфоноводы и линуксоиды качают в 3–4 раза больше</b>, чем обычные «андроид+винда» пользователи!</p>
+
+    <div class="grid-2" style="margin-top:12px;">
+      <div class="subcard">
+        <h3>Круговой пирог платформ</h3>
+        <div class="controls" style="margin:6px 0 10px;">
+          <div class="ctrl-group">
+            <button class="btn active" id="pbtn-devs" onclick="setPlatMode('devs')">По устройствам (240)</button>
+            <button class="btn" id="pbtn-users" onclick="setPlatMode('users')">По людям (36)</button>
+            <button class="btn" id="pbtn-traf" onclick="setPlatMode('traf')">Средний трафик</button>
+          </div>
+        </div>
+        <div class="chart-wrap" style="margin:0;padding:10px;">
+          <svg id="platChart" viewBox="0 0 460 270" aria-label="Диаграмма платформ"></svg>
+        </div>
+        <div id="platNote" style="font-size:12.5px;color:var(--muted);margin-top:10px;"></div>
+      </div>
+
+      <div class="subcard">
+        <h3>Парк устройств по типам <span class="pill mint">240 гаджетов</span></h3>
+        <div class="zoo-list">
+          <div class="zoo-item">
+            <div><div class="z-name">📱 Android-смартфоны</div><div class="z-sub">Samsung Galaxy, Xiaomi / Redmi, TECNO, realme и др. (Android 11–16)</div></div>
+            <span class="zoo-badge">120 шт.</span>
+          </div>
+          <div class="zoo-item">
+            <div><div class="z-name">💻 Windows ПК и ноутбуки</div><div class="z-sub">Домашние и рабочие машины на Windows 10 и Windows 11</div></div>
+            <span class="zoo-badge" style="color:var(--mint);background:rgba(110,231,183,0.14)">76 шт.</span>
+          </div>
+          <div class="zoo-item">
+            <div><div class="z-name">🍎 iPhone</div><div class="z-sub">Лидеры по среднему трафику на человека (2.92 ТиБ)</div></div>
+            <span class="zoo-badge" style="color:var(--cyan);background:rgba(56,189,248,0.14)">32 шт.</span>
+          </div>
+          <div class="zoo-item">
+            <div><div class="z-name">🐧 Linux-машины</div><div class="z-sub">Все 5 пользователей Linux пробили 1 ТиБ (медиана 2.74 ТиБ)</div></div>
+            <span class="zoo-badge" style="color:var(--gold);background:rgba(251,191,36,0.14)">7 шт.</span>
+          </div>
+          <div class="zoo-item">
+            <div><div class="z-name">📱 iPad &amp; Mac</div><div class="z-sub">Планшеты и ноутбуки экосистемы Apple</div></div>
+            <span class="zoo-badge" style="color:var(--indigo);background:rgba(129,140,248,0.15)">4 шт.</span>
+          </div>
+          <div class="zoo-item">
+            <div><div class="z-name">📺 Android TV</div><div class="z-sub">Самый редкий тип устройства в сети — единственный ТВ-формат</div></div>
+            <span class="zoo-badge" style="color:var(--rose);background:rgba(251,113,133,0.14)">1 шт.</span>
+          </div>
+        </div>
+        <div class="pill-row" style="margin-top:12px;">
+          <span class="mpill">Android 16: <b>33</b></span>
+          <span class="mpill">Win 10 (19045): <b>27</b></span>
+          <span class="mpill">Android 15: <b>20</b></span>
+          <span class="mpill">Win 11 (26200+26300): <b>29</b></span>
+          <span class="mpill">iOS 27.2.1: <b>7</b></span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 3: APPS WAR & HAPP VERSIONS -->
+  <section id="apps">
+    <div class="sec-head">
+      <h2><span class="s-ico">🧩</span>3. Битва приложений: империя Happ, остров v2raytun и 5 редких «покемонов»</h2>
+      <span class="sec-pill">Кликни на приложение</span>
+    </div>
+    <p><b>Happ</b> захватил <b>80.8%</b> всех устройств (194 из 240). Но не спешите списывать <b>v2raytun (16.2%)</b> — именно им пользуются главный качальщик декабря <code>BAKHTERIYA</code> (13 устройств) и <code>AChupin</code>! Нажми на любую карточку ниже, чтобы посмотреть список пользователей.</p>
+
+    <div class="app-tiles">
+      <div class="app-tile sel" id="tile-Happ" onclick="selectApp('Happ')" style="background:linear-gradient(135deg,rgba(16,185,129,0.28),rgba(14,116,144,0.25));border-color:rgba(110,231,183,0.5);">
+        <div class="at-name c-mint">Happ</div>
+        <div class="at-big">194 <span style="font-size:15px;font-weight:600;opacity:.85">устр. (80.8%)</span></div>
+        <div class="at-sub">34 из 36 пользователей · стандарт де-факто</div>
+      </div>
+      <div class="app-tile" id="tile-v2raytun" onclick="selectApp('v2raytun')" style="background:linear-gradient(135deg,rgba(99,102,241,0.32),rgba(139,92,246,0.22));border-color:rgba(129,140,248,0.45);">
+        <div class="at-name c-ind">v2raytun</div>
+        <div class="at-big">39 <span style="font-size:15px;font-weight:600;opacity:.85">(16.2%)</span></div>
+        <div class="at-sub">16 человек · сидят главные киты!</div>
+      </div>
+    </div>
+
+    <div class="rare-grid">
+      <button class="rare-btn" id="tile-FlClash" onclick="selectApp('FlClash')">
+        <div class="rb-n"><span class="c-gold">FlClash</span><span>3</span></div>
+        <div class="rb-d">1.2% · risewardnet</div>
+      </button>
+      <button class="rare-btn" id="tile-INCY" onclick="selectApp('INCY')">
+        <div class="rb-n"><span class="c-rose">INCY</span><span>1</span></div>
+        <div class="rb-d">0.4% · Android TV</div>
+      </button>
+      <button class="rare-btn" id="tile-v2RAGE" onclick="selectApp('v2RAGE')">
+        <div class="rb-n"><span class="c-viol">v2RAGE</span><span>1</span></div>
+        <div class="rb-d">0.4% · Lentayko</div>
+      </button>
+      <button class="rare-btn" id="tile-Shax" onclick="selectApp('Shax')">
+        <div class="rb-n"><span class="c-cyan">Shax</span><span>1</span></div>
+        <div class="rb-d">0.4% · 1eka89</div>
+      </button>
+      <button class="rare-btn" id="tile-v2box" onclick="selectApp('v2box')">
+        <div class="rb-n"><span class="c-org">v2box</span><span>1</span></div>
+        <div class="rb-d">0.4% · Linux</div>
+      </button>
+    </div>
+
+    <div class="subcard" id="appInspector" style="margin-bottom:16px;"></div>
+
+    <div class="subcard">
+      <h3>Зоопарк версий Happ <span class="pill gold">Пора обновиться!</span></h3>
+      <p style="margin:0 0 10px;font-size:13px;">В сети гуляет больше десятка версий Happ: от древних <code>2.6.0</code> и <code>3.26.3</code> до свежих <code>4.8.0</code>, <code>4.7.1</code> и <code>4.13.0</code>. Хорошо видно, что два хита (<code>4.8.0</code> и <code>4.7.1</code>) делят почти половину установок, а остальные застряли на старых сборках.</p>
+      <div class="chart-wrap" style="margin:0;padding:10px 8px;">
+        <svg id="happVerChart" viewBox="0 0 940 190" aria-label="Популярные версии Happ"></svg>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 4: HOARDERS VS HEAVY USERS -->
+  <section id="hoarders">
+    <div class="sec-head">
+      <h2><span class="s-ico">👾</span>4. «Коллекционеры железа» vs «Качалы»: больше гаджетов = больше трафика?</h2>
+      <span class="sec-pill">Интерактивный тест</span>
+    </div>
+    <p>На первый взгляд — вообще нет (корреляция <b>r = 0.32</b>). Почему? Посмотри в правый нижний угол: там сидит <code>risewardnet</code> с <b>44 устройствами</b> (18% всей техники!) и всего <b>284 ГиБ</b> трафика, и <code>axik</code> с <b>32 устройствами</b>. <b>Нажми кнопку ниже</b>, чтобы убрать этих двух «аномальных кракенов» — и увидишь, как корреляция мгновенно подскочит до <b>r = 0.79</b>!</p>
+
+    <div class="controls">
+      <div class="ctrl-group">
+        <button class="btn active" id="hbtn-all" onclick="setHoarderFilter(false)">Все 36 пользователей (r = 0.32)</button>
+        <button class="btn" id="hbtn-clean" onclick="setHoarderFilter(true)">Без 2 аномалий 32–44 устр. (r = 0.79!)</button>
+      </div>
+    </div>
+
+    <div class="chart-wrap">
+      <svg id="hoarderChart" viewBox="0 0 980 400" aria-label="График: Устройства против Трафика"></svg>
+    </div>
+
+    <h3 style="font-size:16px;margin:20px 0 8px;">4 типажа пользователей: где на самом деле живёт весь трафик</h3>
+    <div class="arch-list">
+      <div class="arch-item">
+        <div class="arch-top"><span class="arch-name c-cyan">🌱 1–2 устройства — «Минималисты»</span><span class="arch-meta">13 чел. · 22 устр. · 218 ГиБ/устр · 4.67 ТиБ</span></div>
+        <div class="dual-bar">
+          <div class="db-row"><span>Доля устройств</span><div class="db-track"><div class="db-fill" style="width:9.2%;background:var(--indigo)"></div></div><span class="db-val">9.2%</span></div>
+          <div class="db-row"><span>Доля трафика</span><div class="db-track"><div class="db-fill" style="width:7.4%;background:var(--cyan)"></div></div><span class="db-val">7.4%</span></div>
+        </div>
+      </div>
+      <div class="arch-item">
+        <div class="arch-top"><span class="arch-name c-ind">🏠 3–5 устройств — «Обычные смертные»</span><span class="arch-meta">9 чел. · 37 устр. · 200 ГиБ/устр · 7.23 ТиБ</span></div>
+        <div class="dual-bar">
+          <div class="db-row"><span>Доля устройств</span><div class="db-track"><div class="db-fill" style="width:15.4%;background:var(--indigo)"></div></div><span class="db-val">15.4%</span></div>
+          <div class="db-row"><span>Доля трафика</span><div class="db-track"><div class="db-fill" style="width:11.4%;background:var(--cyan)"></div></div><span class="db-val">11.4%</span></div>
+        </div>
+      </div>
+      <div class="arch-item" style="border-color:rgba(110,231,183,0.42);background:rgba(110,231,183,0.05);">
+        <div class="arch-top"><span class="arch-name c-mint">🔥 6–14 устройств — «Гики и семьи» (ГЛАВНЫЙ МОТОР!)</span><span class="arch-meta">12 чел. · 105 устр. · 427 ГиБ/устр · 43.83 ТиБ</span></div>
+        <div class="dual-bar">
+          <div class="db-row"><span>Доля устройств</span><div class="db-track"><div class="db-fill" style="width:43.8%;background:var(--indigo)"></div></div><span class="db-val">43.8%</span></div>
+          <div class="db-row"><span>Доля трафика</span><div class="db-track"><div class="db-fill" style="width:69.2%;background:var(--mint)"></div></div><span class="db-val c-mint">69.2%</span></div>
+        </div>
+      </div>
+      <div class="arch-item" style="border-color:rgba(251,113,133,0.38);background:rgba(251,113,133,0.04);">
+        <div class="arch-top"><span class="arch-name c-rose">🐙 32–44 устройства — «Коллекционеры гаджетов»</span><span class="arch-meta">2 чел. · 76 устр. · всего 56 ГиБ/устр · 4.16 ТиБ</span></div>
+        <div class="dual-bar">
+          <div class="db-row"><span>Доля устройств</span><div class="db-track"><div class="db-fill" style="width:31.7%;background:var(--rose)"></div></div><span class="db-val c-rose">31.7%</span></div>
+          <div class="db-row"><span>Доля трафика</span><div class="db-track"><div class="db-fill" style="width:6.6%;background:var(--gold)"></div></div><span class="db-val">6.6%</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="callout fun">
+      <b>👻 Бонус-факт про «призраков»:</b> 4 пользователя (<code>sch</code> 1.52 ТиБ, <code>VetaDyba</code> 1.42 ТиБ, <code>AzarovaE</code> 350 ГиБ, <code>ex-jabberwocky</code> 145 ГиБ) вообще не отображаются в списке HWID-устройств, но суммарно выкачали <b>3.42 ТиБ</b>! Вероятно, старые подключения до учёта HWID или ручной роутерный конфиг.
+    </div>
+  </section>
+
+  <!-- SECTION 5: EFFICIENCY & MULTI-OS -->
+  <section id="efficiency">
+    <div class="sec-head">
+      <h2><span class="s-ico">⚡</span>5. Рейтинг КПД одного гаджета + Эффект мульти-ОС</h2>
+      <span class="sec-pill">Кто жмёт газ на максимуме</span>
+    </div>
+    <div class="grid-2" style="margin-top:12px;">
+      <div class="subcard">
+        <h3>Топ-10 по КПД (ГиБ на 1 устройство) <span class="pill mint">Максимум отдачи</span></h3>
+        <p style="margin:0 0 10px;font-size:12.5px;">В среднем по сети 1 устройство приносит <b>255 ГиБ</b> (без учёта 4 «призраков»). Но разброс — от <b>1024 ГиБ</b> до <b>6.4 ГиБ</b> на гаджет!</p>
+        <div class="eff-list" id="effList"></div>
+        <div class="callout warn" style="margin-top:12px;font-size:12.5px;">
+          <b>Анти-рекорд:</b> у <code>risewardnet</code> 44 устройства (19 Android, 12 Win, 11 iOS, 2 macOS) принесли всего <b>6.4 ГиБ на девайс</b> — в <b>152 раза меньше</b>, чем у <code>Lentayko</code> (973 ГиБ/девайс)!
+        </div>
+      </div>
+
+      <div class="subcard">
+        <h3>Чем больше разных ОС — тем мощнее трафик <span class="pill cyan">В 30× разница</span></h3>
+        <p style="margin:0 0 8px;font-size:12.5px;">Если у человека только 1 ОС (например, один Android), он в среднем качает <b>120 ГиБ</b>. Но стоит подключить <b>3 разные системы</b> (телефон + ПК + планшет/Linux) — средний трафик взлетает до <b>3.67 ТиБ</b>! Наведи на столбец, чтобы увидеть состав группы.</p>
+        <div class="chart-wrap" style="margin:0;padding:10px 8px;">
+          <svg id="multiOsChart" viewBox="0 0 460 265" aria-label="Средний трафик в зависимости от числа платформ"></svg>
+        </div>
+        <div class="callout" style="margin-top:10px;font-size:12.5px;">
+          <b>Почему так работает:</b> 31 из 36 пользователей (<b>86%</b>) комбинируют 2–4 системы. Основной трафик почти всегда даёт связка «домашний ПК/ноутбук + смартфон в кармане».
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 6: AWARDS OF THE YEAR -->
+  <section id="awards">
+    <div class="sec-head">
+      <h2><span class="s-ico">🏆</span>6. Ачивки года pVPN 2026 (для чата и настроения)</h2>
+      <span class="sec-pill">Итоги года</span>
+    </div>
+    <p>Перевели скучные терабайты на человеческий язык: <b>13.30 ТиБ</b> — это примерно <b>908 часов 4K-фильмов</b> (38 суток без сна!), <b>3 890 часов Full HD</b> или <b>10+ лет музыки в Spotify нон-стопом</b>. А вся сеть вместе (63.32 ТиБ) посмотрела бы <b>4 320 часов 4K-кино</b> — полгода круглосуточно!</p>
+
+    <div class="awards-grid">
+      <div class="award">
+        <div class="aw-top"><div class="aw-ico">🐋</div><div><div class="aw-cat">Повелитель океана</div><div class="aw-who">Lentayko</div></div></div>
+        <p class="aw-desc"><b>13.30 ТиБ</b> — больше пятой части всего интернета pVPN. Хватит на <b>10.4 года музыки 24/7</b> без пауз!</p>
+      </div>
+      <div class="award">
+        <div class="aw-top"><div class="aw-ico">📱</div><div><div class="aw-cat">Музей электроники</div><div class="aw-who">risewardnet</div></div></div>
+        <p class="aw-desc"><b>44 устройства на 4 ОС</b> и 3 разных приложения (Happ, v2raytun, FlClash). Личный испытательный полигон!</p>
+      </div>
+      <div class="award">
+        <div class="aw-top"><div class="aw-ico">⚡</div><div><div class="aw-cat">Максимальный КПД</div><div class="aw-who">Interworldly16</div></div></div>
+        <p class="aw-desc">Всего <b>2 устройства</b> (ПК + Android), а трафика ровно <b>2.00 ТиБ</b> — по <b>1 ТиБ с каждого гаджета!</b></p>
+      </div>
+      <div class="award">
+        <div class="aw-top"><div class="aw-ico">🐧</div><div><div class="aw-cat">Орден Линуксоида</div><div class="aw-who">Linux-клуб (5 чел.)</div></div></div>
+        <p class="aw-desc">Все <b>5 пользователей Linux</b> без исключения пробили 1 ТиБ (медиана <b>2.74 ТиБ</b>) — самая стабильная лига сети!</p>
+      </div>
+      <div class="award">
+        <div class="aw-top"><div class="aw-ico">🛡️</div><div><div class="aw-cat">Рыцарь v2raytun</div><div class="aw-who">BAKHTERIYA</div></div></div>
+        <p class="aw-desc">Принципиально <b>13 из 13 устройств</b> держит на v2raytun, ворвался в №1 декабря с <b>1.33 ТиБ</b> (всего 7.78 ТиБ)!</p>
+      </div>
+      <div class="award">
+        <div class="aw-top"><div class="aw-ico">📺</div><div><div class="aw-cat">Хранитель телевизора</div><div class="aw-who">NEMeyti</div></div></div>
+        <p class="aw-desc">Единственный во всей сети, кто прикрутил VPN к <b>Android TV</b> (да ещё и через редчайший клиент <code>INCY</code>)!</p>
+      </div>
+      <div class="award">
+        <div class="aw-top"><div class="aw-ico">👻</div><div><div class="aw-cat">Человек-призрак</div><div class="aw-who">VetaDyba</div></div></div>
+        <p class="aw-desc"><b>1.42 ТиБ</b> за всё время, <b>0 устройств</b> в HWID-инспекторе и <b>0 B</b> в декабре. Ушёл по-английски!</p>
+      </div>
+      <div class="award">
+        <div class="aw-top"><div class="aw-ico">💎</div><div><div class="aw-cat">Моногамия Happ</div><div class="aw-who">axik</div></div></div>
+        <p class="aw-desc">Принципиально держит <b>все 32 из 32 устройств</b> исключительно на Happ — ни одного стороннего клиента (и <b>3.88 ТиБ</b> трафика)!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- SECTION 7: FULL DIRECTORY -->
+  <section id="directory">
+    <div class="sec-head">
+      <h2><span class="s-ico">📋</span>7. Полный справочник всех 40 пользователей: гаджеты, ОС, приложения и КПД</h2>
+      <span class="sec-pill">Живой поиск</span>
+    </div>
+
+    <div class="filter-bar">
+      <input class="search-input" id="qBox" type="text" placeholder="Ник или платформа (напр. Linux, iOS, Happ)..." oninput="renderDir()">
+      <select class="search-input" id="platSel" onchange="renderDir()">
+        <option value="ALL">Все платформы</option>
+        <option value="Android">Android (33)</option>
+        <option value="Windows">Windows (28)</option>
+        <option value="iOS">iOS (13)</option>
+        <option value="Linux">Linux (5)</option>
+        <option value="macOS">macOS (1)</option>
+        <option value="iPadOS">iPadOS (2)</option>
+        <option value="AndroidTV">AndroidTV (1)</option>
+        <option value="NONE">Без HWID (4)</option>
+      </select>
+      <select class="search-input" id="appSel" onchange="renderDir()">
+        <option value="ALL">Все приложения</option>
+        <option value="Happ">Happ (34)</option>
+        <option value="v2raytun">v2raytun (16)</option>
+        <option value="RARE">Редкие (FlClash/INCY/v2RAGE/Shax/v2box)</option>
+      </select>
+      <select class="search-input" id="sortSel" onchange="renderDir()">
+        <option value="devs">Сорт.: по устройствам</option>
+        <option value="traf">Сорт.: по трафику</option>
+        <option value="eff">Сорт.: по КПД (ГиБ/устр)</option>
+      </select>
+      <span style="margin-left:auto;font-size:12px;color:var(--muted);" id="dirCount">Показано: 40 из 40</span>
+    </div>
+
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Пользователь</th>
+            <th class="num">Устр.</th>
+            <th>Платформы</th>
+            <th>Приложения</th>
+            <th class="num">Трафик</th>
+            <th class="num">КПД / устр.</th>
+            <th>Состав парка</th>
+            <th>Статус</th>
+          </tr>
+        </thead>
+        <tbody id="dirBody"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer>
+    pVPN — Статистика для простых смертных · По данным панели и HWID-инспектора от 27 декабря 2026 (40 пользователей, 240 устройств, <code>bridge_user_001</code> исключён).<br>
+    Все графики интерактивны — наводи курсор и переключай режимы!
+  </footer>
+</div>
+
+<div class="tooltip" id="tooltip"></div>
+
+<script>
+const DATA = {"users": [{"name": "risewardnet", "devs": 44, "plats": {"Android": 19, "Windows": 12, "iOS": 11, "macOS": 2}, "n_plats": 4, "apps": {"Happ": 37, "v2raytun": 4, "FlClash": 3}, "all_str": "283.61 GiB", "dec_str": "398.90 MiB", "all_gib": 283.61, "all_tib": 0.277, "dec_tib": 0.0004, "gib_per_dev": 6.4, "status": "ACTIVE"}, {"name": "axik", "devs": 32, "plats": {"Windows": 14, "Android": 14, "iOS": 3, "iPadOS": 1}, "n_plats": 4, "apps": {"Happ": 32}, "all_str": "3.88 TiB", "dec_str": "233.47 GiB", "all_gib": 3973.12, "all_tib": 3.88, "dec_tib": 0.228, "gib_per_dev": 124.2, "status": "ACTIVE"}, {"name": "Lentayko", "devs": 14, "plats": {"Android": 6, "iOS": 4, "Windows": 4}, "n_plats": 3, "apps": {"Happ": 12, "v2RAGE": 1, "v2raytun": 1}, "all_str": "13.30 TiB", "dec_str": "800.77 GiB", "all_gib": 13619.2, "all_tib": 13.3, "dec_tib": 0.782, "gib_per_dev": 972.8, "status": "ACTIVE"}, {"name": "BAKHTERIYA", "devs": 13, "plats": {"Android": 6, "Windows": 5, "iOS": 2}, "n_plats": 3, "apps": {"v2raytun": 13}, "all_str": "7.78 TiB", "dec_str": "1.33 TiB", "all_gib": 7966.72, "all_tib": 7.78, "dec_tib": 1.33, "gib_per_dev": 612.8, "status": "ACTIVE"}, {"name": "Evilgenezis", "devs": 11, "plats": {"Android": 9, "Windows": 1, "iOS": 1}, "n_plats": 3, "apps": {"Happ": 11}, "all_str": "3.55 TiB", "dec_str": "286.03 GiB", "all_gib": 3635.2, "all_tib": 3.55, "dec_tib": 0.2793, "gib_per_dev": 330.5, "status": "ACTIVE"}, {"name": "LevBan", "devs": 10, "plats": {"Windows": 6, "Android": 3, "Linux": 1}, "n_plats": 3, "apps": {"Happ": 9, "v2raytun": 1}, "all_str": "2.74 TiB", "dec_str": "344.61 GiB", "all_gib": 2805.76, "all_tib": 2.74, "dec_tib": 0.3365, "gib_per_dev": 280.6, "status": "ACTIVE"}, {"name": "NEMeyti", "devs": 10, "plats": {"Android": 8, "Windows": 1, "AndroidTV": 1}, "n_plats": 3, "apps": {"Happ": 7, "v2raytun": 2, "INCY": 1}, "all_str": "1.74 TiB", "dec_str": "163.57 GiB", "all_gib": 1781.76, "all_tib": 1.74, "dec_tib": 0.1597, "gib_per_dev": 178.2, "status": "ACTIVE"}, {"name": "D0lRack", "devs": 8, "plats": {"Android": 5, "Windows": 3}, "n_plats": 2, "apps": {"Happ": 6, "v2raytun": 2}, "all_str": "2.31 TiB", "dec_str": "480.04 GiB", "all_gib": 2365.44, "all_tib": 2.31, "dec_tib": 0.4688, "gib_per_dev": 295.7, "status": "ACTIVE"}, {"name": "TheStepashich", "devs": 7, "plats": {"Android": 5, "Linux": 2}, "n_plats": 2, "apps": {"Happ": 4, "v2raytun": 2, "v2box": 1}, "all_str": "1.55 TiB", "dec_str": "130.95 GiB", "all_gib": 1587.2, "all_tib": 1.55, "dec_tib": 0.1279, "gib_per_dev": 226.7, "status": "ACTIVE"}, {"name": "Diman29", "devs": 7, "plats": {"Android": 4, "Windows": 3}, "n_plats": 2, "apps": {"Happ": 5, "v2raytun": 2}, "all_str": "1.59 TiB", "dec_str": "73.91 GiB", "all_gib": 1628.16, "all_tib": 1.59, "dec_tib": 0.0722, "gib_per_dev": 232.6, "status": "ACTIVE"}, {"name": "Sanraize", "devs": 7, "plats": {"Android": 3, "Linux": 2, "Windows": 2}, "n_plats": 3, "apps": {"Happ": 7}, "all_str": "3.01 TiB", "dec_str": "523.35 GiB", "all_gib": 3082.24, "all_tib": 3.01, "dec_tib": 0.5111, "gib_per_dev": 440.3, "status": "ACTIVE"}, {"name": "K1Ms17", "devs": 6, "plats": {"Android": 3, "Linux": 1, "iOS": 1, "Windows": 1}, "n_plats": 4, "apps": {"Happ": 6}, "all_str": "4.23 TiB", "dec_str": "427.95 GiB", "all_gib": 4331.52, "all_tib": 4.23, "dec_tib": 0.4179, "gib_per_dev": 721.9, "status": "ACTIVE"}, {"name": "KoderCode", "devs": 6, "plats": {"Windows": 3, "Android": 3}, "n_plats": 2, "apps": {"Happ": 4, "v2raytun": 2}, "all_str": "1.54 TiB", "dec_str": "178.32 GiB", "all_gib": 1576.96, "all_tib": 1.54, "dec_tib": 0.1741, "gib_per_dev": 262.8, "status": "ACTIVE"}, {"name": "Koltakovaaa", "devs": 6, "plats": {"Android": 3, "iOS": 2, "Windows": 1}, "n_plats": 3, "apps": {"Happ": 4, "v2raytun": 2}, "all_str": "500.30 GiB", "dec_str": "109.51 GiB", "all_gib": 500.3, "all_tib": 0.4886, "dec_tib": 0.1069, "gib_per_dev": 83.4, "status": "ACTIVE"}, {"name": "Interes73", "devs": 5, "plats": {"Windows": 3, "Android": 2}, "n_plats": 2, "apps": {"Happ": 5}, "all_str": "371.10 GiB", "dec_str": "154.10 GiB", "all_gib": 371.1, "all_tib": 0.3624, "dec_tib": 0.1505, "gib_per_dev": 74.2, "status": "ACTIVE"}, {"name": "minon", "devs": 5, "plats": {"Android": 2, "iOS": 2, "Windows": 1}, "n_plats": 3, "apps": {"Happ": 4, "v2raytun": 1}, "all_str": "1.22 TiB", "dec_str": "0 B", "all_gib": 1249.28, "all_tib": 1.22, "dec_tib": 0.0, "gib_per_dev": 249.9, "status": "EXPIRED"}, {"name": "minimimur", "devs": 5, "plats": {"Android": 3, "Windows": 2}, "n_plats": 2, "apps": {"Happ": 4, "v2raytun": 1}, "all_str": "1.93 TiB", "dec_str": "318.52 GiB", "all_gib": 1976.32, "all_tib": 1.93, "dec_tib": 0.3111, "gib_per_dev": 395.3, "status": "ACTIVE"}, {"name": "sfm2702", "devs": 4, "plats": {"Android": 2, "iOS": 1, "Windows": 1}, "n_plats": 3, "apps": {"Happ": 4}, "all_str": "395.14 GiB", "dec_str": "104.29 GiB", "all_gib": 395.14, "all_tib": 0.3859, "dec_tib": 0.1018, "gib_per_dev": 98.8, "status": "ACTIVE"}, {"name": "1eka89", "devs": 4, "plats": {"Android": 2, "Windows": 2}, "n_plats": 2, "apps": {"Happ": 3, "Shax": 1}, "all_str": "423.93 GiB", "dec_str": "31.60 GiB", "all_gib": 423.93, "all_tib": 0.414, "dec_tib": 0.0309, "gib_per_dev": 106.0, "status": "ACTIVE"}, {"name": "Goodlan", "devs": 4, "plats": {"Android": 3, "Windows": 1}, "n_plats": 2, "apps": {"Happ": 4}, "all_str": "387.97 GiB", "dec_str": "199.77 GiB", "all_gib": 387.97, "all_tib": 0.3789, "dec_tib": 0.1951, "gib_per_dev": 97.0, "status": "ACTIVE"}, {"name": "AidenRoyssenay", "devs": 4, "plats": {"Android": 3, "Windows": 1}, "n_plats": 2, "apps": {"Happ": 4}, "all_str": "8.66 GiB", "dec_str": "8.66 GiB", "all_gib": 8.66, "all_tib": 0.0085, "dec_tib": 0.0085, "gib_per_dev": 2.2, "status": "ACTIVE"}, {"name": "AChupin", "devs": 3, "plats": {"Android": 1, "iPadOS": 1, "iOS": 1}, "n_plats": 3, "apps": {"v2raytun": 2, "Happ": 1}, "all_str": "2.50 TiB", "dec_str": "255.77 GiB", "all_gib": 2560.0, "all_tib": 2.5, "dec_tib": 0.2498, "gib_per_dev": 853.3, "status": "ACTIVE"}, {"name": "Neft", "devs": 3, "plats": {"Windows": 2, "Android": 1}, "n_plats": 2, "apps": {"Happ": 2, "v2raytun": 1}, "all_str": "35.17 GiB", "dec_str": "35.17 GiB", "all_gib": 35.17, "all_tib": 0.0343, "dec_tib": 0.0343, "gib_per_dev": 11.7, "status": "ACTIVE"}, {"name": "n-schitsch", "devs": 2, "plats": {"Android": 1, "Windows": 1}, "n_plats": 2, "apps": {"v2raytun": 1, "Happ": 1}, "all_str": "134.84 GiB", "dec_str": "10.12 GiB", "all_gib": 134.84, "all_tib": 0.1317, "dec_tib": 0.0099, "gib_per_dev": 67.4, "status": "ACTIVE"}, {"name": "Kirill_hojji", "devs": 2, "plats": {"Linux": 1, "Android": 1}, "n_plats": 2, "apps": {"Happ": 2}, "all_str": "1.36 TiB", "dec_str": "99.85 GiB", "all_gib": 1392.64, "all_tib": 1.36, "dec_tib": 0.0975, "gib_per_dev": 696.3, "status": "ACTIVE"}, {"name": "Interworldly16", "devs": 2, "plats": {"Windows": 1, "Android": 1}, "n_plats": 2, "apps": {"Happ": 2}, "all_str": "2.00 TiB", "dec_str": "150.99 GiB", "all_gib": 2048.0, "all_tib": 2.0, "dec_tib": 0.1475, "gib_per_dev": 1024.0, "status": "ACTIVE"}, {"name": "Ruslan_Budnikov", "devs": 2, "plats": {"Android": 1, "Windows": 1}, "n_plats": 2, "apps": {"Happ": 2}, "all_str": "141.47 MiB", "dec_str": "0 B", "all_gib": 0.14, "all_tib": 0.0001, "dec_tib": 0.0, "gib_per_dev": 0.1, "status": "ACTIVE"}, {"name": "Cerf", "devs": 2, "plats": {"Windows": 1, "iOS": 1}, "n_plats": 2, "apps": {"Happ": 2}, "all_str": "209.05 GiB", "dec_str": "0 B", "all_gib": 209.05, "all_tib": 0.2042, "dec_tib": 0.0, "gib_per_dev": 104.5, "status": "EXPIRED"}, {"name": "Barbatrop", "devs": 2, "plats": {"Android": 1, "Windows": 1}, "n_plats": 2, "apps": {"Happ": 2}, "all_str": "150.69 GiB", "dec_str": "14.01 GiB", "all_gib": 150.69, "all_tib": 0.1472, "dec_tib": 0.0137, "gib_per_dev": 75.3, "status": "ACTIVE"}, {"name": "Modmanq", "devs": 2, "plats": {"Windows": 1, "iOS": 1}, "n_plats": 2, "apps": {"v2raytun": 2}, "all_str": "3.32 GiB", "dec_str": "0 B", "all_gib": 3.32, "all_tib": 0.0032, "dec_tib": 0.0, "gib_per_dev": 1.7, "status": "EXPIRED"}, {"name": "devilgirl", "devs": 2, "plats": {"Windows": 1, "Android": 1}, "n_plats": 2, "apps": {"Happ": 2}, "all_str": "207.82 GiB", "dec_str": "74.59 GiB", "all_gib": 207.82, "all_tib": 0.2029, "dec_tib": 0.0728, "gib_per_dev": 103.9, "status": "ACTIVE"}, {"name": "Barbar_no_original", "devs": 2, "plats": {"iOS": 2}, "n_plats": 1, "apps": {"Happ": 2}, "all_str": "100.78 GiB", "dec_str": "38.48 GiB", "all_gib": 100.78, "all_tib": 0.0984, "dec_tib": 0.0376, "gib_per_dev": 50.4, "status": "ACTIVE"}, {"name": "NastyPup", "devs": 1, "plats": {"Android": 1}, "n_plats": 1, "apps": {"Happ": 1}, "all_str": "151.31 GiB", "dec_str": "10.27 GiB", "all_gib": 151.31, "all_tib": 0.1478, "dec_tib": 0.01, "gib_per_dev": 151.3, "status": "ACTIVE"}, {"name": "Batya73", "devs": 1, "plats": {"Android": 1}, "n_plats": 1, "apps": {"Happ": 1}, "all_str": "190.49 GiB", "dec_str": "21.71 GiB", "all_gib": 190.49, "all_tib": 0.186, "dec_tib": 0.0212, "gib_per_dev": 190.5, "status": "ACTIVE"}, {"name": "ElenaValeryevna", "devs": 1, "plats": {"Android": 1}, "n_plats": 1, "apps": {"Happ": 1}, "all_str": "50.39 GiB", "dec_str": "4.03 GiB", "all_gib": 50.39, "all_tib": 0.0492, "dec_tib": 0.0039, "gib_per_dev": 50.4, "status": "ACTIVE"}, {"name": "0u4e", "devs": 1, "plats": {"Android": 1}, "n_plats": 1, "apps": {"Happ": 1}, "all_str": "146.34 GiB", "dec_str": "146.34 GiB", "all_gib": 146.34, "all_tib": 0.1429, "dec_tib": 0.1429, "gib_per_dev": 146.3, "status": "EXPIRED"}, {"name": "VetaDyba", "devs": 0, "plats": {}, "n_plats": 0, "apps": {}, "all_str": "1.42 TiB", "dec_str": "0 B", "all_gib": 1454.08, "all_tib": 1.42, "dec_tib": 0.0, "gib_per_dev": null, "status": "ACTIVE"}, {"name": "sch", "devs": 0, "plats": {}, "n_plats": 0, "apps": {}, "all_str": "1.52 TiB", "dec_str": "225.22 GiB", "all_gib": 1556.48, "all_tib": 1.52, "dec_tib": 0.2199, "gib_per_dev": null, "status": "ACTIVE"}, {"name": "AzarovaE", "devs": 0, "plats": {}, "n_plats": 0, "apps": {}, "all_str": "349.56 GiB", "dec_str": "38.13 GiB", "all_gib": 349.56, "all_tib": 0.3414, "dec_tib": 0.0372, "gib_per_dev": null, "status": "ACTIVE"}, {"name": "ex-jabberwocky", "devs": 0, "plats": {}, "n_plats": 0, "apps": {}, "all_str": "145.24 GiB", "dec_str": "120.50 GiB", "all_gib": 145.24, "all_tib": 0.1418, "dec_tib": 0.1177, "gib_per_dev": null, "status": "ACTIVE"}], "apps": [{"app": "Happ", "devs": 194, "share": 80.8, "users": 34, "color": "#6ee7b7", "desc": "Стандарт де-факто: стоит у 94% пользователей"}, {"app": "v2raytun", "devs": 39, "share": 16.2, "users": 16, "color": "#818cf8", "desc": "Выбор тяжеловесов: BAKHTERIYA (13) и ещё 15 человек"}, {"app": "FlClash", "devs": 3, "share": 1.2, "users": 1, "color": "#fbbf24", "desc": "Экзотика от коллекционера risewardnet"}, {"app": "INCY", "devs": 1, "share": 0.4, "users": 1, "color": "#fb7185", "desc": "Единственный клиент на Android TV (NEMeyti)"}, {"app": "v2RAGE", "devs": 1, "share": 0.4, "users": 1, "color": "#c084fc", "desc": "Редкий гость на одном из устройств Lentayko"}, {"app": "Shax", "devs": 1, "share": 0.4, "users": 1, "color": "#38bdf8", "desc": "Единственное устройство у 1eka89"}, {"app": "v2box", "devs": 1, "share": 0.4, "users": 1, "color": "#fb923c", "desc": "Linux-клиент у TheStepashich"}], "months": [{"m": "Дек 25", "n": 3, "boom": false}, {"m": "Янв 26", "n": 6, "boom": false}, {"m": "Фев 26", "n": 4, "boom": false}, {"m": "Мар 26", "n": 9, "boom": false}, {"m": "Апр 26", "n": 8, "boom": false}, {"m": "Май 26", "n": 10, "boom": false}, {"m": "Июн 26", "n": 13, "boom": false}, {"m": "Июл 26", "n": 9, "boom": false}, {"m": "Авг 26", "n": 51, "boom": true}, {"m": "Сен 26", "n": 29, "boom": true}, {"m": "Окт 26", "n": 63, "boom": true}, {"m": "Ноя 26", "n": 20, "boom": false}, {"m": "Дек 26", "n": 15, "boom": false}], "happ_versions": [{"v": "4.8.0", "n": 32, "grp": "Свежие 4.x"}, {"v": "4.7.1", "n": 32, "grp": "Свежие 4.x"}, {"v": "4.3.0", "n": 17, "grp": "Средние 4.x"}, {"v": "4.13.0", "n": 9, "grp": "Новейшие 4.x"}, {"v": "4.7.2", "n": 8, "grp": "Свежие 4.x"}, {"v": "4.12.0", "n": 8, "grp": "Новейшие 4.x"}, {"v": "3.26.3", "n": 7, "grp": "Старички ≤3.x"}, {"v": "4.8.17", "n": 6, "grp": "Свежие 4.x"}, {"v": "4.6.0", "n": 6, "grp": "Средние 4.x"}, {"v": "4.11.2", "n": 4, "grp": "Новейшие 4.x"}, {"v": "6.7.0 iOS", "n": 4, "grp": "iOS-ветка"}, {"v": "2.6.0", "n": 4, "grp": "Старички ≤3.x"}]};
+
+const tip = document.getElementById('tooltip');
+function showTip(evt, html) {
+  tip.innerHTML = html;
+  tip.classList.add('show');
+  moveTip(evt);
+}
+function moveTip(evt) {
+  const pad = 14;
+  let x = evt.clientX + pad, y = evt.clientY + pad;
+  const r = tip.getBoundingClientRect();
+  if (x + r.width > window.innerWidth - 10) x = evt.clientX - r.width - pad;
+  if (y + r.height > window.innerHeight - 10) y = evt.clientY - r.height - pad;
+  tip.style.left = x + 'px';
+  tip.style.top = y + 'px';
+}
+function hideTip() { tip.classList.remove('show'); }
+
+function el(tag, attrs = {}, text = null) {
+  const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for (const [k, v] of Object.entries(attrs)) node.setAttribute(k, v);
+  if (text !== null) node.textContent = text;
+  return node;
+}
+
+// =========================================================
+// 1. MONTHLY BOOM COMBO CHART
+// =========================================================
+function drawMonthChart() {
+  const svg = document.getElementById('monthChart');
+  svg.innerHTML = '';
+  const W = 980, H = 355;
+  const m = { l: 54, r: 54, t: 36, b: 44 };
+  const pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const months = DATA.months;
+  const maxBar = 72, maxCum = 250;
+  const bw = pw / months.length;
+
+  const syL = v => m.t + ph - (v / maxBar) * ph;
+  const syR = v => m.t + ph - (v / maxCum) * ph;
+  const cx = i => m.l + i * bw + bw / 2;
+
+  // Highlight boom zone (Aug=8, Sep=9, Oct=10)
+  const bx0 = m.l + 8 * bw + 2;
+  const bx1 = m.l + 11 * bw - 2;
+  svg.appendChild(el('rect', {
+    x: bx0, y: m.t - 8, width: bx1 - bx0, height: ph + 8, rx: 10,
+    fill: 'rgba(251,191,36,0.09)', stroke: 'rgba(251,191,36,0.38)', 'stroke-dasharray': '5,4'
+  }));
+  svg.appendChild(el('text', {
+    x: (bx0 + bx1) / 2, y: m.t + 10, fill: '#fde68a', 'font-size': 11.5, 'font-weight': 800, 'text-anchor': 'middle'
+  }, '🔥 ОСЕННИЙ ВЗРЫВ: 143 устр. (60%)'));
+
+  // Gridlines (left axis: new devices)
+  [0, 15, 30, 45, 60].forEach(y => {
+    svg.appendChild(el('line', { x1: m.l, x2: W - m.r, y1: syL(y), y2: syL(y), stroke: 'rgba(40,54,94,0.5)', 'stroke-dasharray': y === 0 ? '' : '3,4' }));
+    svg.appendChild(el('text', { x: m.l - 8, y: syL(y) + 4, fill: '#98a6cc', 'font-size': 11, 'text-anchor': 'end' }, y));
+  });
+  // Right axis labels (cumulative)
+  [0, 50, 100, 150, 200, 240].forEach(y => {
+    svg.appendChild(el('text', { x: W - m.r + 8, y: syR(y) + 4, fill: '#6ee7b7', 'font-size': 10.5, 'text-anchor': 'start' }, y));
+  });
+  svg.appendChild(el('text', { x: m.l - 6, y: 14, fill: '#98a6cc', 'font-size': 11, 'font-weight': 700 }, 'Новых / мес'));
+  svg.appendChild(el('text', { x: W - m.r + 6, y: 14, fill: '#6ee7b7', 'font-size': 11, 'font-weight': 700, 'text-anchor': 'end' }, 'Всего (накопл.)'));
+
+  let cum = 0;
+  const linePts = [];
+  months.forEach((mo, i) => {
+    cum += mo.n;
+    const x = m.l + i * bw + bw * 0.18;
+    const w = bw * 0.64;
+    const h = (mo.n / maxBar) * ph;
+    const y = m.t + ph - h;
+    const col = mo.n >= 50 ? '#fbbf24' : (mo.boom ? '#fb923c' : '#818cf8');
+
+    const rect = el('rect', { x, y, width: w, height: h, rx: 6, fill: col, opacity: 0.9, style: 'cursor:pointer;' });
+    const prevCum = cum - mo.n;
+    rect.addEventListener('mouseenter', e => {
+      rect.setAttribute('opacity', '1');
+      showTip(e, `
+        <div class="tt-title">${mo.m}</div>
+        <div class="tt-row"><span>Новых устройств:</span><b style="color:${col}">${mo.n} шт.</b></div>
+        <div class="tt-row"><span>Доля от всех 240:</span><b>${(mo.n / 240 * 100).toFixed(1)}%</b></div>
+        <div class="tt-row"><span>Накоплено всего:</span><b style="color:#6ee7b7">${prevCum} → ${cum} шт.</b></div>
+      `);
+    });
+    rect.addEventListener('mousemove', moveTip);
+    rect.addEventListener('mouseleave', () => { rect.setAttribute('opacity', '0.9'); hideTip(); });
+    svg.appendChild(rect);
+
+    svg.appendChild(el('text', {
+      x: x + w / 2, y: y - 6, fill: mo.n >= 50 ? '#fde68a' : '#eef2ff',
+      'font-size': 11.5, 'font-weight': 800, 'text-anchor': 'middle'
+    }, mo.n));
+    svg.appendChild(el('text', {
+      x: cx(i), y: H - 22, fill: mo.boom ? '#fbbf24' : '#98a6cc',
+      'font-size': 11, 'font-weight': mo.boom ? 700 : 500, 'text-anchor': 'middle'
+    }, mo.m));
+
+    linePts.push({ x: cx(i), y: syR(cum), cum, m: mo.m });
+  });
+
+  // Cumulative line
+  svg.appendChild(el('polyline', {
+    points: linePts.map(p => `${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(' '),
+    fill: 'none', stroke: '#6ee7b7', 'stroke-width': 2.6, 'stroke-linejoin': 'round'
+  }));
+  linePts.forEach((p, i) => {
+    svg.appendChild(el('circle', { cx: p.x, cy: p.y, r: i === linePts.length - 1 ? 5.5 : 3.8, fill: '#6ee7b7', stroke: '#080d1a', 'stroke-width': 1.6 }));
+  });
+  svg.appendChild(el('text', {
+    x: linePts[linePts.length - 1].x - 4, y: linePts[linePts.length - 1].y - 11,
+    fill: '#6ee7b7', 'font-size': 11.5, 'font-weight': 800, 'text-anchor': 'end'
+  }, '240 итого'));
+}
+
+// =========================================================
+// 2. PLATFORMS INTERACTIVE DONUT
+// =========================================================
+const PLAT_META = {
+  Android:   { devs: 120, users: 33, avg: 1.81, col: '#6ee7b7', note: 'Народный чемпион: есть у 33 из 36 (92%).' },
+  Windows:   { devs: 76,  users: 28, avg: 1.92, col: '#38bdf8', note: 'Главная рабочая лошадка: 28 из 36 (78%).' },
+  iOS:       { devs: 32,  users: 13, avg: 2.92, col: '#818cf8', note: 'Самый высокий средний трафик среди крупных ОС — 2.92 ТиБ!' },
+  Linux:     { devs: 7,   users: 5,  avg: 2.58, col: '#fbbf24', note: 'Элитный клуб: ВСЕ 5 линуксоидов пробили 1 ТиБ (медиана 2.74 ТиБ)!' },
+  macOS:     { devs: 2,   users: 1,  avg: 0.28, col: '#c084fc', note: 'Пока только у risewardnet (2 Mac).' },
+  iPadOS:    { devs: 2,   users: 2,  avg: 3.19, col: '#fb923c', note: 'У axik и AChupin — мощные качалы (3.19 ТиБ в среднем).' },
+  AndroidTV: { devs: 1,   users: 1,  avg: 1.74, col: '#fb7185', note: 'Единственный телевизор в сети (NEMeyti, клиент INCY).' }
+};
+
+let platMode = 'devs';
+function setPlatMode(mode) {
+  platMode = mode;
+  ['devs', 'users', 'traf'].forEach(k => document.getElementById('pbtn-' + k).classList.toggle('active', k === mode));
+  drawPlatChart();
+}
+
+function drawPlatChart() {
+  const svg = document.getElementById('platChart');
+  svg.innerHTML = '';
+  const entries = Object.entries(PLAT_META).map(([k, v]) => ({
+    name: k, ...v,
+    val: platMode === 'devs' ? v.devs : (platMode === 'users' ? v.users : v.avg)
+  }));
+  const total = entries.reduce((s, e) => s + e.val, 0);
+  const cx = 128, cy = 135, R = 96, r = 54;
+  let angle = -Math.PI / 2;
+
+  entries.forEach(e => {
+    const frac = e.val / total;
+    const sweep = Math.max(frac * Math.PI * 2, 0.03);
+    const a0 = angle, a1 = angle + sweep;
+    angle += frac * Math.PI * 2;
+
+    const x0 = cx + R * Math.cos(a0), y0 = cy + R * Math.sin(a0);
+    const x1 = cx + R * Math.cos(a1), y1 = cy + R * Math.sin(a1);
+    const xi0 = cx + r * Math.cos(a1), yi0 = cy + r * Math.sin(a1);
+    const xi1 = cx + r * Math.cos(a0), yi1 = cy + r * Math.sin(a0);
+    const large = sweep > Math.PI ? 1 : 0;
+    const d = `M ${x0} ${y0} A ${R} ${R} 0 ${large} 1 ${x1} ${y1} L ${xi0} ${yi0} A ${r} ${r} 0 ${large} 0 ${xi1} ${yi1} Z`;
+
+    const path = el('path', { d, fill: e.col, stroke: '#080d1a', 'stroke-width': 2, style: 'cursor:pointer; transition: opacity .15s;' });
+    const valStr = platMode === 'devs' ? `${e.devs} устр. (${(e.devs / 240 * 100).toFixed(1)}%)`
+      : platMode === 'users' ? `${e.users} из 36 чел. (${(e.users / 36 * 100).toFixed(0)}%)`
+      : `${e.avg.toFixed(2)} ТиБ / чел.`;
+    path.addEventListener('mouseenter', ev => {
+      path.setAttribute('opacity', '0.82');
+      showTip(ev, `<div class="tt-title">${e.name}</div><div class="tt-row"><span>Показатель:</span><b style="color:${e.col}">${valStr}</b></div><div style="margin-top:5px;color:#cbd5e1;font-size:12px;">${e.note}</div>`);
+    });
+    path.addEventListener('mousemove', moveTip);
+    path.addEventListener('mouseleave', () => { path.setAttribute('opacity', '1'); hideTip(); });
+    svg.appendChild(path);
+  });
+
+  // Center label (dynamic leader of current mode)
+  const topE = entries.reduce((a, b) => (b.val > a.val ? b : a), entries[0]);
+  const cTop = platMode === 'devs' ? '240' : (platMode === 'users' ? '36' : topE.val.toFixed(2));
+  const cBot = platMode === 'devs' ? 'устройств' : (platMode === 'users' ? 'человек' : `ТиБ (${topE.name} max)`);
+  svg.appendChild(el('text', { x: cx, y: cy + 2, fill: '#fff', 'font-size': 22, 'font-weight': 900, 'text-anchor': 'middle' }, cTop));
+  svg.appendChild(el('text', { x: cx, y: cy + 20, fill: '#98a6cc', 'font-size': 11, 'text-anchor': 'middle' }, cBot));
+
+  // Right legend bars
+  const lx = 250, ly0 = 26, rowH = 33;
+  const maxVal = Math.max(...entries.map(e => e.val));
+  entries.forEach((e, i) => {
+    const y = ly0 + i * rowH;
+    svg.appendChild(el('circle', { cx: lx, cy: y, r: 5, fill: e.col }));
+    svg.appendChild(el('text', { x: lx + 12, y: y + 4, fill: '#eef2ff', 'font-size': 12, 'font-weight': 700 }, e.name));
+    const txt = platMode === 'devs' ? `${e.devs} (${(e.devs/240*100).toFixed(1)}%)`
+      : platMode === 'users' ? `${e.users}/36 (${Math.round(e.users/36*100)}%)`
+      : `${e.avg.toFixed(2)} ТиБ`;
+    svg.appendChild(el('text', { x: 452, y: y + 4, fill: e.col, 'font-size': 11.5, 'font-weight': 700, 'text-anchor': 'end' }, txt));
+    svg.appendChild(el('rect', { x: lx + 12, y: y + 9, width: 190, height: 5, rx: 3, fill: 'rgba(40,54,94,0.65)' }));
+    svg.appendChild(el('rect', { x: lx + 12, y: y + 9, width: Math.max(4, (e.val / maxVal) * 190), height: 5, rx: 3, fill: e.col, opacity: 0.85 }));
+  });
+
+  const notes = {
+    devs: '<b>Итого:</b> Android + Windows = <b>81.7%</b> всех устройств (196 из 240). Вся экосистема Apple (iOS + macOS + iPadOS) = <b>15%</b> (36 шт.).',
+    users: '<b>Охват:</b> 31 из 36 пользователей (<b>86%</b>) комбинируют 2 и более ОС! Только Android — 4 чел., только iOS — 1 чел.',
+    traf: '<b>Главный сюрприз:</b> у «айфоноводов» (iOS) в среднем <b>2.92 ТиБ</b>, у линуксоидов — <b>2.58 ТиБ</b>, а у пользователей «только Android + Windows» — всего <b>0.64 ТиБ</b>!'
+  };
+  document.getElementById('platNote').innerHTML = notes[platMode];
+}
+
+// =========================================================
+// 3. APPS INSPECTOR & HAPP VERSIONS
+// =========================================================
+function selectApp(appName) {
+  ['Happ', 'v2raytun', 'FlClash', 'INCY', 'v2RAGE', 'Shax', 'v2box'].forEach(k => {
+    const elTile = document.getElementById('tile-' + k);
+    if (elTile) elTile.classList.toggle('sel', k === appName);
+  });
+  const meta = DATA.apps.find(a => a.app === appName);
+  const list = DATA.users
+    .filter(u => u.apps[appName])
+    .sort((a, b) => b.apps[appName] - a.apps[appName] || b.all_tib - a.all_tib);
+  const totalTraf = list.reduce((s, u) => s + u.all_tib, 0);
+
+  const rowsHtml = list.map(u => `
+    <tr>
+      <td class="strong">${u.name}</td>
+      <td class="num strong c-mint">${u.apps[appName]} из ${u.devs}</td>
+      <td class="num">${u.all_str}</td>
+      <td>${Object.entries(u.plats).map(([p, c]) => `<span class="pill">${p} ×${c}</span>`).join('')}</td>
+      <td><span class="status ${u.status === 'ACTIVE' ? 'st-active' : 'st-expired'}">${u.status}</span></td>
+    </tr>
+  `).join('');
+
+  document.getElementById('appInspector').innerHTML = `
+    <h3>
+      <span>Кто использует <b class="c-mint">${appName}</b> (${meta.users} чел., ${meta.devs} устр.)</span>
+      <span class="pill gold">Суммарный трафик этих людей: ${totalTraf.toFixed(2)} ТиБ</span>
+    </h3>
+    <p style="margin:0 0 10px;font-size:13px;">${meta.desc}.</p>
+    <div class="table-scroll" style="max-height:240px;overflow-y:auto;">
+      <table>
+        <thead><tr><th>Пользователь</th><th class="num">Устр. с ${appName}</th><th class="num">Весь трафик</th><th>Платформы</th><th>Статус</th></tr></thead>
+        <tbody>${rowsHtml}</tbody>
+      </table>
+    </div>
+  `;
+}
+
+function drawHappVersions() {
+  const svg = document.getElementById('happVerChart');
+  svg.innerHTML = '';
+  const vers = DATA.happ_versions;
+  const W = 940, H = 190;
+  const m = { l: 24, r: 24, t: 30, b: 44 };
+  const pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const bw = pw / vers.length;
+  const maxN = 36;
+  const colMap = {
+    'Новейшие 4.x': '#6ee7b7',
+    'Свежие 4.x': '#38bdf8',
+    'Средние 4.x': '#818cf8',
+    'iOS-ветка': '#c084fc',
+    'Старички ≤3.x': '#fb7185'
+  };
+
+  vers.forEach((v, i) => {
+    const x = m.l + i * bw + bw * 0.16;
+    const w = bw * 0.68;
+    const h = (v.n / maxN) * ph;
+    const y = m.t + ph - h;
+    const col = colMap[v.grp] || '#818cf8';
+
+    const r = el('rect', { x, y, width: w, height: h, rx: 6, fill: col, opacity: 0.88, style: 'cursor:pointer;' });
+    r.addEventListener('mouseenter', e => {
+      r.setAttribute('opacity', '1');
+      showTip(e, `<div class="tt-title">Happ ${v.v}</div><div class="tt-row"><span>Устройств:</span><b style="color:${col}">${v.n} шт.</b></div><div class="tt-row"><span>Группа:</span><b>${v.grp}</b></div>`);
+    });
+    r.addEventListener('mousemove', moveTip);
+    r.addEventListener('mouseleave', () => { r.setAttribute('opacity', '0.88'); hideTip(); });
+    svg.appendChild(r);
+
+    svg.appendChild(el('text', { x: x + w / 2, y: y - 6, fill: '#eef2ff', 'font-size': 11.5, 'font-weight': 800, 'text-anchor': 'middle' }, v.n));
+    svg.appendChild(el('text', { x: x + w / 2, y: H - 20, fill: '#cbd5e1', 'font-size': 11, 'font-weight': 600, 'text-anchor': 'middle' }, v.v));
+  });
+
+  // Legend strip at bottom
+  const groups = [
+    { l: 'Новейшие (4.11–4.13)', c: '#6ee7b7' },
+    { l: 'Свежие (4.7–4.8)', c: '#38bdf8' },
+    { l: 'Средние (4.3–4.6)', c: '#818cf8' },
+    { l: 'iOS (6.7)', c: '#c084fc' },
+    { l: 'Старички (≤3.26) — обновиться!', c: '#fb7185' }
+  ];
+  let lx = m.l;
+  groups.forEach(g => {
+    svg.appendChild(el('circle', { cx: lx, cy: H - 4, r: 4.5, fill: g.c }));
+    svg.appendChild(el('text', { x: lx + 9, y: H, fill: '#98a6cc', 'font-size': 10.5 }, g.l));
+    lx += g.l.length * 6.4 + 30;
+  });
+}
+
+// =========================================================
+// 4. HOARDERS VS TRAFFIC SCATTER WITH LIVE FILTER
+// =========================================================
+let hideHoarders = false;
+function setHoarderFilter(flag) {
+  hideHoarders = flag;
+  document.getElementById('hbtn-all').classList.toggle('active', !flag);
+  document.getElementById('hbtn-clean').classList.toggle('active', flag);
+  drawHoarderChart();
+}
+
+function linreg(xs, ys) {
+  const n = xs.length;
+  const mx = xs.reduce((a, b) => a + b, 0) / n;
+  const my = ys.reduce((a, b) => a + b, 0) / n;
+  let num = 0, d1 = 0, d2 = 0;
+  for (let i = 0; i < n; i++) {
+    num += (xs[i] - mx) * (ys[i] - my);
+    d1 += (xs[i] - mx) ** 2;
+    d2 += (ys[i] - my) ** 2;
+  }
+  const slope = num / d1;
+  const r = num / Math.sqrt(d1 * d2);
+  return { slope, intercept: my - slope * mx, r };
+}
+
+function drawHoarderChart() {
+  const svg = document.getElementById('hoarderChart');
+  svg.innerHTML = '';
+  const W = 980, H = 400;
+  const m = { l: 62, r: 26, t: 24, b: 46 };
+  const pw = W - m.l - m.r, ph = H - m.t - m.b;
+  const allUsers = DATA.users;
+  const shown = hideHoarders ? allUsers.filter(u => u.devs < 30) : allUsers;
+
+  const xMax = hideHoarders ? 15.5 : 46;
+  const yMax = 14.2;
+  const sx = x => m.l + (x / xMax) * pw;
+  const sy = y => m.t + ph - (y / yMax) * ph;
+
+  // Grid
+  const xStep = hideHoarders ? 2 : 5;
+  for (let x = 0; x <= xMax; x += xStep) {
+    svg.appendChild(el('line', { x1: sx(x), x2: sx(x), y1: m.t, y2: m.t + ph, stroke: 'rgba(40,54,94,0.4)', 'stroke-dasharray': '3,4' }));
+    svg.appendChild(el('text', { x: sx(x), y: H - 22, fill: '#98a6cc', 'font-size': 11.5, 'text-anchor': 'middle' }, x + ' устр.'));
+  }
+  for (let y = 0; y <= 14; y += 2) {
+    svg.appendChild(el('line', { x1: m.l, x2: W - m.r, y1: sy(y), y2: sy(y), stroke: 'rgba(40,54,94,0.45)', 'stroke-dasharray': y === 0 ? '' : '3,4' }));
+    svg.appendChild(el('text', { x: m.l - 9, y: sy(y) + 4, fill: '#98a6cc', 'font-size': 11.5, 'text-anchor': 'end' }, y + ' ТиБ'));
+  }
+  svg.appendChild(el('text', { x: m.l + pw / 2, y: H - 4, fill: '#6c7ba3', 'font-size': 12, 'text-anchor': 'middle' }, 'Количество устройств (HWID)'));
+
+  // Diagonal efficiency rays (100, 500, 1000 GiB per device)
+  [
+    { gpd: 1024, lbl: '1024 ГиБ/устр (1 ТиБ!)', col: 'rgba(110,231,183,0.34)' },
+    { gpd: 500,  lbl: '500 ГиБ/устр', col: 'rgba(56,189,248,0.25)' },
+    { gpd: 100,  lbl: '100 ГиБ/устр', col: 'rgba(251,113,133,0.28)' }
+  ].forEach(ray => {
+    const xEnd = Math.min(xMax, (yMax * 1024) / ray.gpd);
+    const yEnd = (xEnd * ray.gpd) / 1024;
+    svg.appendChild(el('line', { x1: sx(0), y1: sy(0), x2: sx(xEnd), y2: sy(yEnd), stroke: ray.col, 'stroke-width': 1.4, 'stroke-dasharray': '5,5' }));
+    const lx = ray.gpd === 1024 ? xEnd - 0.3 : (ray.gpd === 500 ? xEnd - 0.2 : xMax - 0.5);
+    const ly = (lx * ray.gpd) / 1024;
+    svg.appendChild(el('text', { x: sx(lx) - 4, y: sy(ly) - 6, fill: ray.col.replace('0.34','0.9').replace('0.25','0.85').replace('0.28','0.85'), 'font-size': 10.5, 'font-weight': 700, 'text-anchor': 'end' }, ray.lbl));
+  });
+
+  // Linear trendline
+  const reg = linreg(shown.map(u => u.devs), shown.map(u => u.all_tib));
+  const ty0 = Math.max(0, Math.min(yMax, reg.intercept));
+  const ty1 = Math.max(0, Math.min(yMax, reg.intercept + reg.slope * xMax));
+  svg.appendChild(el('line', {
+    x1: sx(0), y1: sy(ty0), x2: sx(xMax), y2: sy(ty1),
+    stroke: hideHoarders ? '#6ee7b7' : '#fbbf24', 'stroke-width': 2.4, 'stroke-dasharray': '7,5'
+  }));
+  svg.appendChild(el('rect', { x: m.l + 12, y: m.t + 8, width: 325, height: 28, rx: 8, fill: 'rgba(10,16,33,0.9)', stroke: hideHoarders ? 'rgba(110,231,183,0.45)' : 'rgba(251,191,36,0.4)' }));
+  svg.appendChild(el('text', {
+    x: m.l + 24, y: m.t + 26, fill: hideHoarders ? '#6ee7b7' : '#fde68a', 'font-size': 12, 'font-weight': 800
+  }, hideHoarders ? `Без 2 кракенов: корреляция r = ${reg.r.toFixed(2)} (сильная!)` : `Все 36 чел.: корреляция r = ${reg.r.toFixed(2)} (ломают 44 и 32)`));
+
+  const lblMap = {
+    'Lentayko':      hideHoarders ? { dx: -10, dy: -4, anc: 'end' } : { dx: 9, dy: -4, anc: 'start' },
+    'BAKHTERIYA':    { dx: 9, dy: -4, anc: 'start' },
+    'K1Ms17':        { dx: 9, dy: -4, anc: 'start' },
+    'Sanraize':      { dx: 9, dy: -8, anc: 'start' },
+    'Interworldly16':{ dx: 0, dy: -11, anc: 'middle' },
+    'VetaDyba':      { dx: 9, dy: -8, anc: 'start' },
+    'risewardnet':   { dx: -10, dy: -10, anc: 'end' },
+    'axik':          { dx: -10, dy: -10, anc: 'end' },
+    'Evilgenezis':   { dx: 9, dy: -6, anc: 'start' },
+    'TheStepashich': { dx: 9, dy: 12, anc: 'start' },
+  };
+
+  shown.forEach(u => {
+    const cx = sx(u.devs);
+    const cy = sy(u.all_tib);
+    const col = u.devs === 0 ? '#c084fc' : (u.devs >= 30 ? '#fb7185' : (u.status === 'EXPIRED' ? '#fb7185' : (u.all_tib >= 2 ? '#6ee7b7' : '#38bdf8')));
+    const rDot = (u.all_tib >= 3 || u.devs >= 30) ? 6.8 : 5;
+
+    const dot = el('circle', { cx, cy, r: rDot, fill: col, stroke: '#080d1a', 'stroke-width': 1.6, style: 'cursor:pointer;' });
+    dot.addEventListener('mouseenter', ev => {
+      dot.setAttribute('r', rDot + 2.5);
+      showTip(ev, `
+        <div class="tt-title">${u.name}</div>
+        <div class="tt-row"><span>Устройств:</span><b>${u.devs} шт. ${u.devs === 0 ? '(призрак!)' : ''}</b></div>
+        <div class="tt-row"><span>Трафик:</span><b style="color:#6ee7b7">${u.all_str}</b></div>
+        ${u.gib_per_dev !== null ? `<div class="tt-row"><span>КПД на 1 девайс:</span><b>${u.gib_per_dev} ГиБ</b></div>` : ''}
+        <div class="tt-row"><span>Платформы:</span><b>${Object.entries(u.plats).map(([p,c])=>`${p} ${c}`).join(', ') || '—'}</b></div>
+        <div class="tt-row"><span>Приложения:</span><b>${Object.entries(u.apps).map(([a,c])=>`${a} ×${c}`).join(', ') || '—'}</b></div>
+      `);
+    });
+    dot.addEventListener('mousemove', moveTip);
+    dot.addEventListener('mouseleave', () => { dot.setAttribute('r', rDot); hideTip(); });
+    svg.appendChild(dot);
+
+    if (lblMap[u.name]) {
+      const c = lblMap[u.name];
+      svg.appendChild(el('text', { x: cx + c.dx, y: cy + c.dy, fill: '#e2e8f0', 'font-size': 11, 'font-weight': 700, 'text-anchor': c.anc }, u.name));
+    }
+  });
+}
+
+// =========================================================
+// 5A. EFFICIENCY TOP-10 + ANTI-RECORD
+// =========================================================
+function drawEfficiency() {
+  const withDev = DATA.users.filter(u => u.devs > 0);
+  const top = withDev.slice().sort((a, b) => b.gib_per_dev - a.gib_per_dev).slice(0, 9);
+  const bottom = [withDev.find(u => u.name === 'axik'), withDev.find(u => u.name === 'risewardnet')];
+  const rows = [...top, ...bottom];
+  const maxEff = 1024;
+
+  document.getElementById('effList').innerHTML = rows.map((u, i) => {
+    const isBot = i >= top.length;
+    const pct = Math.max(1.5, (u.gib_per_dev / maxEff) * 100);
+    const col = isBot ? 'linear-gradient(90deg,#fb7185,#fb923c)' : (i < 3 ? 'linear-gradient(90deg,#6ee7b7,#38bdf8)' : 'linear-gradient(90deg,#818cf8,#6ee7b7)');
+    const valTxt = u.gib_per_dev >= 1000 ? `${u.gib_per_dev.toFixed(0)} ГиБ` : `${u.gib_per_dev.toFixed(1)} ГиБ`;
+    return `
+      <div class="eff-row">
+        <span class="eff-name" title="${u.name}">${i + 1}. ${u.name}</span>
+        <div class="eff-track"><div class="eff-fill" style="width:${pct.toFixed(1)}%;background:${col}"></div></div>
+        <span class="eff-val ${isBot ? 'c-rose' : (i < 3 ? 'c-mint' : '')}">${valTxt}</span>
+      </div>
+    `;
+  }).join('');
+}
+
+// =========================================================
+// 5B. MULTI-OS EFFECT CHART (1..4 PLATFORMS -> AVG TRAFFIC)
+// =========================================================
+function drawMultiOsChart() {
+  const svg = document.getElementById('multiOsChart');
+  svg.innerHTML = '';
+  const W = 460, H = 265;
+  const m = { t: 30, r: 18, b: 52, l: 52 };
+  const pw = W - m.l - m.r, ph = H - m.t - m.b;
+
+  const tiers = [
+    { k: 1, lbl: '1 ОС',      col: '#94a3b8', note: 'Только смартфон или только ПК' },
+    { k: 2, lbl: '2 ОС',      col: '#818cf8', note: 'Чаще всего Android + Windows' },
+    { k: 3, lbl: '3 ОС',      col: '#6ee7b7', note: 'Телефон + ПК + iOS/Linux' },
+    { k: 4, lbl: '4 ОС',      col: '#fbbf24', note: 'Полный набор экосистем' },
+  ].map(t => {
+    const grp = DATA.users.filter(u => u.n_plats === t.k);
+    const sumTiB = grp.reduce((s, u) => s + u.all_tib, 0);
+    const avgTiB = grp.length ? sumTiB / grp.length : 0;
+    return { ...t, n: grp.length, sumTiB, avgTiB, users: grp.map(u => u.name) };
+  });
+
+  const yMax = 4.2;
+  [0, 1, 2, 3, 4].forEach(v => {
+    const y = m.t + ph - (v / yMax) * ph;
+    svg.appendChild(el('line', { x1: m.l, y1: y, x2: W - m.r, y2: y, stroke: 'rgba(148,163,184,0.12)', 'stroke-dasharray': v === 0 ? '' : '3,4' }));
+    svg.appendChild(el('text', { x: m.l - 8, y: y + 4, fill: '#6c7ba3', 'font-size': 11, 'text-anchor': 'end' }, v === 0 ? '0' : `${v} ТиБ`));
+  });
+
+  const slot = pw / tiers.length;
+  const bw = Math.min(58, slot * 0.54);
+
+  tiers.forEach((t, i) => {
+    const x = m.l + slot * i + (slot - bw) / 2;
+    const bh = Math.max(4, (t.avgTiB / yMax) * ph);
+    const y = m.t + ph - bh;
+
+    const bar = el('rect', {
+      x, y, width: bw, height: bh, rx: 8,
+      fill: t.col, opacity: 0.88,
+      style: 'cursor:pointer; transition: opacity .15s, filter .15s;'
+    });
+
+    const tipHtml = `
+      <div class="tt-title">${t.lbl} · ${t.n} пользователей</div>
+      <div>Средний трафик: <b>${t.avgTiB.toFixed(2)} ТиБ</b></div>
+      <div>Суммарно: <b>${t.sumTiB.toFixed(2)} ТиБ</b></div>
+      <div style="margin-top:4px;color:#94a3b8;font-size:11.5px;">${t.note}</div>
+      <div style="margin-top:4px;color:#cbd5e1;font-size:11px;">${t.users.slice(0, 6).join(', ')}${t.users.length > 6 ? ` и ещё ${t.users.length - 6}` : ''}</div>
+    `;
+    bar.addEventListener('mouseenter', ev => {
+      bar.setAttribute('opacity', '1');
+      bar.setAttribute('filter', 'brightness(1.18)');
+      showTip(ev, tipHtml);
+    });
+    bar.addEventListener('mousemove', moveTip);
+    bar.addEventListener('mouseleave', () => {
+      bar.setAttribute('opacity', '0.88');
+      bar.removeAttribute('filter');
+      hideTip();
+    });
+    svg.appendChild(bar);
+
+    svg.appendChild(el('text', {
+      x: x + bw / 2, y: y - 7, fill: t.col,
+      'font-size': 12, 'font-weight': 800, 'text-anchor': 'middle'
+    }, `${t.avgTiB.toFixed(2)} ТиБ`));
+
+    svg.appendChild(el('text', {
+      x: x + bw / 2, y: m.t + ph + 18, fill: '#eef2ff',
+      'font-size': 12.5, 'font-weight': 700, 'text-anchor': 'middle'
+    }, t.lbl));
+
+    svg.appendChild(el('text', {
+      x: x + bw / 2, y: m.t + ph + 34, fill: '#6c7ba3',
+      'font-size': 11, 'text-anchor': 'middle'
+    }, `${t.n} чел.`));
+  });
+}
+
+// =========================================================
+// 7. FULL DIRECTORY TABLE
+// =========================================================
+function renderDir() {
+  const q = document.getElementById('qBox').value.trim().toLowerCase();
+  const pf = document.getElementById('platSel').value;
+  const af = document.getElementById('appSel').value;
+  const sort = document.getElementById('sortSel').value;
+  const rareSet = new Set(['FlClash', 'INCY', 'v2RAGE', 'Shax', 'v2box']);
+
+  const platLabel = {
+    Android: 'Смартфоны Android',
+    Windows: 'ПК Windows',
+    iOS: 'iPhone',
+    Linux: 'Linux',
+    macOS: 'Mac',
+    iPadOS: 'iPad',
+    AndroidTV: 'Android TV'
+  };
+
+  let list = DATA.users.filter(u => {
+    const hay = (u.name + ' ' + Object.keys(u.plats).join(' ') + ' ' + Object.keys(u.plats).map(p => platLabel[p] || p).join(' ')).toLowerCase();
+    if (q && !hay.includes(q)) return false;
+    if (pf === 'NONE' && u.devs !== 0) return false;
+    if (pf !== 'ALL' && pf !== 'NONE' && !u.plats[pf]) return false;
+    if (af === 'Happ' && !u.apps.Happ) return false;
+    if (af === 'v2raytun' && !u.apps.v2raytun) return false;
+    if (af === 'RARE' && !Object.keys(u.apps).some(k => rareSet.has(k))) return false;
+    return true;
+  });
+
+  list.sort((a, b) => {
+    if (sort === 'traf') return b.all_tib - a.all_tib;
+    if (sort === 'eff') return (b.gib_per_dev ?? -1) - (a.gib_per_dev ?? -1);
+    return b.devs - a.devs || b.all_tib - a.all_tib;
+  });
+
+  document.getElementById('dirCount').textContent = `Показано: ${list.length} из 40`;
+  document.getElementById('dirBody').innerHTML = list.map(u => {
+    const platsHtml = u.devs > 0
+      ? Object.entries(u.plats).map(([p, c]) => `<span class="pill ${p === 'Linux' ? 'gold' : (p === 'AndroidTV' ? 'rose' : '')}">${p} ${c}</span>`).join('')
+      : '<span class="pill muted">Нет HWID</span>';
+    const appsHtml = u.devs > 0
+      ? Object.entries(u.apps).map(([a, c]) => `<span class="pill ${a === 'Happ' ? 'mint' : (a === 'v2raytun' ? '' : 'gold')}">${a} ×${c}</span>`).join('')
+      : '<span class="pill muted">—</span>';
+    const parkTxt = u.devs > 0
+      ? Object.keys(u.plats).map(p => platLabel[p] || p).join(' · ')
+      : 'Без привязанных HWID';
+    const effTxt = u.gib_per_dev === null ? '—' : (u.gib_per_dev >= 1000 ? `${u.gib_per_dev.toFixed(0)} ГиБ` : `${u.gib_per_dev.toFixed(1)} ГиБ`);
+    const effCol = u.gib_per_dev >= 600 ? 'c-mint strong' : (u.gib_per_dev !== null && u.gib_per_dev < 20 ? 'c-rose' : '');
+    return `
+      <tr>
+        <td class="strong">${u.name}</td>
+        <td class="num strong ${u.devs >= 30 ? 'c-rose' : (u.devs === 0 ? 'c-viol' : '')}">${u.devs}</td>
+        <td>${platsHtml}</td>
+        <td>${appsHtml}</td>
+        <td class="num strong">${u.all_str}</td>
+        <td class="num ${effCol}">${effTxt}</td>
+        <td style="font-size:11.5px;color:var(--muted);">${parkTxt}</td>
+        <td><span class="status ${u.status === 'ACTIVE' ? 'st-active' : 'st-expired'}">${u.status}</span></td>
+      </tr>
+    `;
+  }).join('');
+}
+
+drawMonthChart();
+drawPlatChart();
+selectApp('Happ');
+drawHappVersions();
+drawHoarderChart();
+drawEfficiency();
+drawMultiOsChart();
+renderDir();
+</script>
+</body>
+</html>
